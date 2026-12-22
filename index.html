@@ -330,7 +330,8 @@ const from = new Date(now.getTime() - 10 * 86400000);
 const q = (d) => pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '-' + d.getFullYear();
 const one = (code) => {
 const url = "https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoMoedaPeriodo(moeda=@moeda,dataInicial=@dataInicial,dataFinalCotacao=@dataFinalCotacao)?%40moeda='" + code + "'&%40dataInicial='" + q(from) + "'&%40dataFinalCotacao='" + q(now) + "'&%24top=200&%24format=json";
-return fetch(url).then((r) => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).then((j) => {
+const get = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); });
+return get('/.netlify/functions/ptax?moeda=' + code).catch(() => get(url)).then((j) => {
 const rows = (j && j.value) || [];
 const fech = rows.filter((x) => /fechamento/i.test(x.tipoBoletim || ''));
 const pick = (fech.length ? fech : rows).slice().sort((a, b) => String(a.dataHoraCotacao).localeCompare(String(b.dataHoraCotacao))).pop();
