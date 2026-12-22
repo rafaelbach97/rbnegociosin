@@ -341,11 +341,12 @@ const dt = String(pick.dataHoraCotacao);
 return { buy: buy, sell: sell, date: dt.slice(8, 10) + '/' + dt.slice(5, 7) + '/' + dt.slice(0, 4), time: dt.slice(11, 16) };
 });
 };
-Promise.all(['USD', 'EUR', 'ARS'].map((c) => one(c).then((v) => [c, v], () => [c, null]))).then((res) => {
+let errTxt = '';
+Promise.all(['USD', 'EUR', 'ARS'].map((c) => one(c).then((v) => [c, v], (e) => { errTxt = errTxt || (c + ': ' + String((e && e.message) || e)); return [c, null]; }))).then((res) => {
 const live = {};
 let ok = 0;
 res.forEach((r) => { if (r[1]) { live[r[0]] = r[1]; ok++; } });
-if (ok) self.setState({ live: live });
+if (ok) self.setState({ live: live, fxErr: errTxt }); else self.setState({ fxErr: errTxt });
 }).catch(() => { });
 }
 
@@ -1264,7 +1265,7 @@ const absd = fmt(Math.abs(diff), 2);
 const dir = s.scen > 0 ? 'up' : (s.scen < 0 ? 'down' : 'same');
 const fx = {
 date: fxDate,
-note: fxLive ? 'PTAX de ' + fxDate + ', boletim de fechamento (horário de Brasília). A cotação é atualizada automaticamente a partir dos dados abertos do Banco Central, sempre que você abre a página. Para a conversão, usamos a taxa de venda.' : 'PTAX de ' + fxDate + ', boletim das 13h (horário de Brasília). Esta é a última cotação salva no site; a atualização automática não respondeu agora e será tentada de novo. Para a conversão, usamos a taxa de venda.',
+note: fxLive ? 'PTAX de ' + fxDate + ', boletim de fechamento (horário de Brasília). A cotação é atualizada automaticamente a partir dos dados abertos do Banco Central, sempre que você abre a página. Para a conversão, usamos a taxa de venda.' : 'PTAX de ' + fxDate + ', boletim das 13h (horário de Brasília). Esta é a última cotação salva no site; a atualização automática não respondeu agora e será tentada de novo.' + (s.fxErr ? ' Detalhe técnico: ' + s.fxErr + '.' : '') + ' Para a conversão, usamos a taxa de venda.',
 status: fxLive ? 'Atualizada automaticamente' : 'Cotação salva no site',
 name: f.name,
 sellText: fmt(f.sell, f.dec),
