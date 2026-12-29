@@ -1,0 +1,58 @@
+name: Publicar site
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # dias úteis, 8:17, 13:37 e 17:37 em Brasília (horários em UTC)
+    - cron: '17 11 * * 1-5'
+    - cron: '37 16 * * 1-5'
+    - cron: '37 20 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Separar os arquivos do site
+        run: |
+          mkdir -p _site/cambio
+          find . -maxdepth 1 -type f ! -name '.*' ! -name '*.md' -exec cp {} _site/ \;
+
+      - name: Buscar a cotação PTAX no Banco Central
+        run: |
+          de=$(date -u -d '10 days ago' +%m-%d-%Y)
+          ate=$(date -u +%m-%d-%Y)
+          for m in USD EUR ARS; do
+            bcb="https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoMoedaPeriodo(moeda=@moeda,dataInicial=@dataInicial,dataFinalCotacao=@dataFinalCotacao)?%40moeda='$m'&%40dataInicial='$de'&%40dataFinalCotacao='$ate'&%24top=200&%24format=json"
+            # se o Banco Central falhar, mantém a cotação que já está no ar
+            for url in "$bcb" "https://rbnegociosin.com.br/cambio/$m.json"; do
+              if curl -fsSL --globoff --retry 3 --max-time 40 "$url" -o tmp.json && jq -e '.value | length > 0' tmp.json > /dev/null; then
+                mv tmp.json "_site/cambio/$m.json"
+                echo "$m ok"
+                break
+              fi
+              echo "::warning::$m: falhou em ${url:0:40}"
+            done
+          done
+
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v5
