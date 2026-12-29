@@ -37,7 +37,7 @@ jobs:
         run: |
           de=$(date -u -d '10 days ago' +%m-%d-%Y)
           ate=$(date -u +%m-%d-%Y)
-          for m in USD EUR ARS; do
+          for m in USD EUR; do
             bcb="https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoMoedaPeriodo(moeda=@moeda,dataInicial=@dataInicial,dataFinalCotacao=@dataFinalCotacao)?%40moeda='$m'&%40dataInicial='$de'&%40dataFinalCotacao='$ate'&%24top=200&%24format=json"
             # se o Banco Central falhar, mantém a cotação que já está no ar
             for url in "$bcb" "https://rbnegociosin.com.br/cambio/$m.json"; do
@@ -49,6 +49,22 @@ jobs:
               echo "::warning::$m: falhou em ${url:0:40}"
             done
           done
+
+      - name: Buscar o peso argentino no arquivo diário do Banco Central
+        run: |
+          # a consulta acima não traz o ARS; o arquivo de fechamento traz todas as moedas
+          for i in 0 1 2 3 4 5 6 7 8 9; do
+            dia=$(TZ=America/Sao_Paulo date -d "$i days ago" +%Y%m%d)
+            curl -fsSL --max-time 40 "https://www4.bcb.gov.br/Download/fechamento/$dia.csv" -o f.csv || continue
+            tr -d '\r' < f.csv | awk -F';' '$4=="ARS" { gsub(",",".",$5); gsub(",",".",$6); split($1,d,"/"); if ($5+0>0 && $6+0>0) printf "{\"value\":[{\"cotacaoCompra\":%.8f,\"cotacaoVenda\":%.8f,\"dataHoraCotacao\":\"%s-%s-%s 13:00:00\",\"tipoBoletim\":\"Fechamento\"}]}", $5, $6, d[3], d[2], d[1] }' > ars.json
+            if jq -e '.value | length > 0' ars.json > /dev/null; then
+              mv ars.json _site/cambio/ARS.json; echo "ARS ok"; cat _site/cambio/ARS.json; break
+            fi
+          done
+          if [ ! -f _site/cambio/ARS.json ]; then
+            echo "::warning::ARS: arquivo do Banco Central indisponível"
+            curl -fsSL "https://rbnegociosin.com.br/cambio/ARS.json" -o ars.json && jq -e '.value | length > 0' ars.json > /dev/null && mv ars.json _site/cambio/ARS.json || true
+          fi
 
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
