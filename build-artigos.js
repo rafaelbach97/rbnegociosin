@@ -175,8 +175,9 @@ function main() {
   // cada página do site tem o seu endereço (cópia do index.html com roteamento por caminho)
   const spa = ['ncm', 'comex', 'cambio', 'containers', 'incoterms', 'horarios', 'publicacoes', 'sobre', 'termos', 'privacidade'];
   const home = path.join(OUT, 'index.html');
+  for (let n = 2; n <= Math.ceil(arts.length / 10); n++) spa.push('publicacoes/pagina/' + n);
   if (fs.existsSync(home)) spa.forEach((d) => { fs.mkdirSync(path.join(OUT, d), { recursive: true }); fs.copyFileSync(home, path.join(OUT, d, 'index.html')); });
-  const urls = [SITE + '/'].concat(spa.filter((d) => d !== 'privacidade').map((d) => SITE + '/' + d)).concat(arts.map((a) => SITE + '/publicacoes/' + a.slug + '/'));
+  const urls = [SITE + '/'].concat(spa.filter((d) => d !== 'privacidade' && d.indexOf('pagina/') < 0).map((d) => SITE + '/' + d)).concat(arts.map((a) => SITE + '/publicacoes/' + a.slug + '/'));
   fs.writeFileSync(path.join(OUT, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map((u) => '<url><loc>' + u + '</loc></url>').join('\n') + '\n</urlset>\n');
   if (!fs.existsSync(path.join(OUT, 'robots.txt'))) fs.writeFileSync(path.join(OUT, 'robots.txt'), 'User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: ' + SITE + '/sitemap.xml\n');
   console.log(arts.length + ' artigo(s) gerado(s) em ' + OUT);
