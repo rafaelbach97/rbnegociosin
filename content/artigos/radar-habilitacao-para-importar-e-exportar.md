@@ -7,6 +7,8 @@ draft: false
 ---
 Antes de fazer a primeira importação ou exportação, a empresa precisa estar habilitada na Receita Federal. Essa habilitação se chama **Radar** (Registro e Rastreamento da Atuação dos Intervenientes Aduaneiros) e libera a empresa para operar pelo Siscomex.
 
+![Ilustração de um radar sobre o porto, com navio, contêineres e caminhão](/imagens-artigos/radar-ilustracao.svg)
+
 ## O que é o Radar
 
 - Vale para quem **importa** e para quem **exporta**.
