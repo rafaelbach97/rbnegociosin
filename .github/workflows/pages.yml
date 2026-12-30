@@ -31,7 +31,10 @@ jobs:
       - name: Separar os arquivos do site
         run: |
           mkdir -p _site/cambio
-          find . -maxdepth 1 -type f ! -name '.*' ! -name '*.md' -exec cp {} _site/ \;
+          find . -maxdepth 1 -type f ! -name '.*' ! -name '*.md' ! -name 'build-artigos.js' -exec cp {} _site/ \;
+
+      - name: Gerar artigos
+        run: node build-artigos.js _site
 
       - name: Buscar a cotação PTAX no Banco Central
         run: |

@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel de artigos | RB Negócios Internacionais</title>
+<style>
+:root{--bg:#F7F4EE;--ink:#0E2238;--mut:#46586B;--line:#DDD5C4;--sand:#EDE7DA;--acc:#9E3720;--ok:#1F5F6B}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+h1,h2{font-family:Georgia,'Times New Roman',serif;font-weight:500;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:2px solid var(--ink);background:#fff;border-radius:999px;padding:9px 18px;font-weight:600}
+button.pri{background:var(--ink);color:#fff}
+button.dan{border-color:var(--acc);color:var(--acc)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=text],input[type=date],input[type=password],textarea{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff}
+textarea{min-height:360px;resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;line-height:1.55}
+label{font-weight:600;font-size:14px;display:block;margin-bottom:6px}
+.wrap{max-width:1240px;margin:0 auto;padding:20px}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}
+.grid{display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.list{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.item{text-align:left;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;font-weight:500;width:100%}
+.item[aria-current=true]{border-color:var(--ink);background:var(--sand)}
+.item small{display:block;color:var(--mut);font-weight:400}
+.row{display:grid;grid-template-columns:1fr 180px;gap:14px;margin-bottom:14px}
+@media(max-width:600px){.row{grid-template-columns:1fr}}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.tools button{padding:5px 12px;font-size:14px;border-width:1px}
+.ed{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:1000px){.ed{grid-template-columns:1fr}}
+.prev{border:2px solid var(--line);border-radius:12px;padding:6px 18px;background:#fff;min-height:360px;overflow:auto;max-height:640px;line-height:1.65}
+.prev h2,.prev h3,.prev h4{margin:22px 0 8px}
+.prev img{max-width:100%}
+.prev blockquote{border-left:4px solid var(--acc);margin:0 0 16px;padding-left:16px;color:var(--mut)}
+.msg{margin:14px 0;padding:12px 16px;border-radius:12px;font-weight:500}
+.msg.ok{background:#E3F0EC;color:#0F4A3C}.msg.er{background:#F8E3DD;color:#7A2410}.msg.in{background:var(--sand)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.hint{color:var(--mut);font-size:14px}
+ol.steps{padding-left:20px;margin:10px 0}ol.steps li{margin-bottom:8px}
+code{background:var(--sand);padding:1px 6px;border-radius:6px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+<h1>Painel de artigos</h1>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><a href="/" style="align-self:center">Ver o site</a><button id="sair" hidden>Sair</button></div>
+</div>
+
+<section id="login" class="card" hidden style="max-width:680px">
+<h2 style="font-size:26px">Entrar</h2>
+<p>Para escrever e publicar, o painel precisa de uma chave de acesso do GitHub (token). Ela fica guardada só neste navegador e é enviada apenas ao GitHub.</p>
+<ol class="steps">
+<li>No GitHub, abra <strong>Settings &gt; Developer settings &gt; Personal access tokens &gt; Fine-grained tokens &gt; Generate new token</strong>.</li>
+<li>Em <em>Repository access</em>, escolha <strong>Only select repositories</strong> e marque <code>rafaelbach97/rbnegociosin</code>.</li>
+<li>Em <em>Permissions &gt; Repository permissions</em>, coloque <strong>Contents: Read and write</strong>.</li>
+<li>Escolha uma validade (por exemplo, 1 ano), gere o token e cole abaixo.</li>
+</ol>
+<label for="tok">Token do GitHub</label>
+<input id="tok" type="password" autocomplete="off" placeholder="github_pat_...">
+<div class="acts"><button class="pri" id="entrar">Entrar</button></div>
+<div id="loginMsg" role="status"></div>
+</section>
+
+<section id="app" hidden>
+<div class="grid">
+<aside class="card">
+<button class="pri" id="novo" style="width:100%">Novo artigo</button>
+<div class="list" id="lista" aria-label="Artigos"></div>
+<p class="hint" id="vazio" hidden>Nenhum artigo ainda.</p>
+</aside>
+<div class="card">
+<div class="row">
+<div><label for="titulo">Título</label><input id="titulo" type="text" maxlength="140"></div>
+<div><label for="data">Data</label><input id="data" type="date"></div>
+</div>
+<div style="margin-bottom:14px"><label for="resumo">Resumo (aparece na lista e na busca)</label><input id="resumo" type="text" maxlength="300"></div>
+<div class="row">
+<div><label for="tags">Temas, separados por vírgula</label><input id="tags" type="text" placeholder="Incoterms, Exportação"></div>
+<div><label for="rasc">Situação</label><select id="rasc" style="width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff"><option value="0">Publicado</option><option value="1">Rascunho (não aparece no site)</option></select></div>
+</div>
+<div style="margin-bottom:6px"><label for="endereco">Endereço do artigo <span class="hint">(só letras minúsculas, números e hífen; não muda depois de salvo)</span></label><input id="endereco" type="text"></div>
+<div class="ed" style="margin-top:14px">
+<div>
+<label for="corpo">Texto</label>
+<div class="tools" role="toolbar" aria-label="Formatação">
+<button type="button" data-f="b">Negrito</button><button type="button" data-f="i">Itálico</button><button type="button" data-f="h2">Título</button><button type="button" data-f="h3">Subtítulo</button><button type="button" data-f="ul">Lista</button><button type="button" data-f="q">Citação</button><button type="button" data-f="a">Link</button>
+<button type="button" id="btnImg">Imagem</button><input type="file" id="arqImg" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+</div>
+<textarea id="corpo" spellcheck="true"></textarea>
+</div>
+<div><label>Pré-visualização</label><div class="prev" id="prev" aria-live="polite"></div></div>
+</div>
+<div class="acts">
+<button class="pri" id="salvar">Salvar e publicar</button>
+<button class="dan" id="excluir" hidden>Excluir</button>
+<span class="hint">Depois de salvar, o site leva de 1 a 3 minutos para atualizar.</span>
+</div>
+<div id="msg" role="status"></div>
+</div>
+</div>
+</section>
+</div>
+<script src="/md.js"></script>
+<script>
+(function () {
+  var REPO = 'rafaelbach97/rbnegociosin', BR = 'main', DIR = 'content/artigos', API = 'https://api.github.com';
+  var $ = function (id) { return document.getElementById(id); };
+  var token = '', cur = null; // cur: { slug, sha } do artigo aberto; null = novo
+  try { token = localStorage.getItem('rb-admin-token') || ''; } catch (e) { }
+
+  function say(id, text, kind) { var el = $(id); el.className = text ? 'msg ' + (kind || 'in') : ''; el.textContent = text || ''; }
+  function gh(path, opt) {
+    opt = opt || {};
+    return fetch(API + path, {
+      method: opt.method || 'GET',
+      headers: Object.assign({ 'Authorization': 'Bearer ' + token, 'Accept': opt.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }, opt.body ? { 'Content-Type': 'application/json' } : {}),
+      body: opt.body ? JSON.stringify(opt.body) : undefined
+    }).then(function (r) {
+      if (r.status === 401) throw new Error('Token recusado ou vencido. Gere um novo e entre de novo.');
+      if (r.status === 403 || r.status === 404) { if (opt.soft404 && r.status === 404) return null; throw new Error('Sem permissão ou não encontrado (' + r.status + '). Confira se o token tem acesso de leitura e escrita em Contents deste repositório.'); }
+      if (r.status === 409 || r.status === 422) throw new Error('Conflito ao salvar (' + r.status + '). Recarregue a lista e tente de novo.');
+      if (!r.ok) throw new Error('Erro do GitHub (' + r.status + ').');
+      return opt.raw ? r.text() : r.json();
+    });
+  }
+  function b64(str) { return btoa(unescape(encodeURIComponent(str))); }
+  function slugify(t) { return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80); }
+  function today() { var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+
+  function parse(src) {
+    var m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(src), d = {};
+    if (!m) return { d: d, body: src };
+    m[1].split(/\r?\n/).forEach(function (ln) {
+      var k = /^([A-Za-z_]\w*):\s*(.*)$/.exec(ln); if (!k) return; var v = k[2].trim();
+      try { d[k[1]] = JSON.parse(v); } catch (e) { d[k[1]] = v.replace(/^['"]|['"]$/g, ''); }
+    });
+    return { d: d, body: m[2] };
+  }
+  function build() {
+    var tags = $('tags').value.split(',').map(function (t) { return t.trim(); }).filter(Boolean);
+    return '---\n' + 'title: ' + JSON.stringify($('titulo').value.trim()) + '\n' + 'date: ' + JSON.stringify($('data').value || today()) + '\n' +
+      'summary: ' + JSON.stringify($('resumo').value.trim()) + '\n' + 'tags: ' + JSON.stringify(tags) + '\n' + 'draft: ' + ($('rasc').value === '1' ? 'true' : 'false') + '\n---\n' + $('corpo').value.replace(/\s+$/, '') + '\n';
+  }
+
+  function show(which) { $('login').hidden = which !== 'login'; $('app').hidden = which !== 'app'; $('sair').hidden = which !== 'app'; }
+  function preview() { $('prev').innerHTML = window.RBmd.render($('corpo').value); }
+  function clearForm() {
+    cur = null; $('titulo').value = ''; $('data').value = today(); $('resumo').value = ''; $('tags').value = ''; $('rasc').value = '0'; $('endereco').value = ''; $('endereco').disabled = false; $('corpo').value = ''; $('excluir').hidden = true; say('msg', ''); preview(); mark();
+  }
+  function mark() { Array.prototype.forEach.call($('lista').children, function (b) { b.setAttribute('aria-current', cur && b.dataset.slug === cur.slug ? 'true' : 'false'); }); }
+
+  function loadList() {
+    say('msg', '');
+    return gh('/repos/' + REPO + '/contents/' + DIR + '?ref=' + BR, { soft404: true }).then(function (files) {
+      files = (files || []).filter(function (f) { return /\.md$/i.test(f.name); });
+      $('lista').textContent = ''; $('vazio').hidden = files.length > 0;
+      return Promise.all(files.map(function (f) {
+        return gh('/repos/' + REPO + '/contents/' + f.path + '?ref=' + BR, { raw: true }).then(function (t) { var p = parse(t); return { slug: f.name.replace(/\.md$/i, ''), title: p.d.title || f.name, date: p.d.date || '', draft: p.d.draft === true }; }).catch(function () { return { slug: f.name.replace(/\.md$/i, ''), title: f.name, date: '', draft: false }; });
+      }));
+    }).then(function (arr) {
+      arr.sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+      arr.forEach(function (a) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'item'; b.dataset.slug = a.slug;
+        b.appendChild(document.createTextNode(a.title));
+        var s = document.createElement('small'); s.textContent = (a.date || '') + (a.draft ? ' · rascunho' : ''); b.appendChild(s);
+        b.addEventListener('click', function () { openArt(a.slug); });
+        $('lista').appendChild(b);
+      });
+      mark();
+    });
+  }
+  function openArt(slug) {
+    say('msg', 'Abrindo...', 'in');
+    gh('/repos/' + REPO + '/contents/' + DIR + '/' + slug + '.md?ref=' + BR).then(function (meta) {
+      return gh('/repos/' + REPO + '/contents/' + DIR + '/' + slug + '.md?ref=' + BR, { raw: true }).then(function (t) {
+        var p = parse(t);
+        cur = { slug: slug, sha: meta.sha };
+        $('titulo').value = p.d.title || ''; $('data').value = (p.d.date || today()).slice(0, 10); $('resumo').value = p.d.summary || '';
+        $('tags').value = Array.isArray(p.d.tags) ? p.d.tags.join(', ') : (p.d.tags || ''); $('rasc').value = p.d.draft === true ? '1' : '0';
+        $('endereco').value = slug; $('endereco').disabled = true; $('corpo').value = p.body.replace(/^\n+/, ''); $('excluir').hidden = false;
+        say('msg', ''); preview(); mark(); window.scrollTo(0, 0);
+      });
+    }).catch(function (e) { say('msg', e.message, 'er'); });
+  }
+
+  function save() {
+    var title = $('titulo').value.trim();
+    if (!title) { say('msg', 'Escreva um título.', 'er'); return; }
+    var slug = cur ? cur.slug : ($('endereco').value.trim() || slugify(title));
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(slug)) { say('msg', 'O endereço deve ter só letras minúsculas, números e hífen.', 'er'); return; }
+    $('salvar').disabled = true; say('msg', 'Salvando...', 'in');
+    var path = DIR + '/' + slug + '.md';
+    var go = function (sha) {
+      return gh('/repos/' + REPO + '/contents/' + path, { method: 'PUT', body: { message: (sha ? 'Atualiza artigo: ' : 'Novo artigo: ') + title, content: b64(build()), branch: BR, sha: sha || undefined } });
+    };
+    var pre = cur ? Promise.resolve(cur.sha) : gh('/repos/' + REPO + '/contents/' + path + '?ref=' + BR, { soft404: true }).then(function (x) { if (x) throw new Error('Já existe um artigo com esse endereço. Mude o endereço.'); return null; });
+    pre.then(go).then(function (r) {
+      cur = { slug: slug, sha: r.content.sha }; $('endereco').value = slug; $('endereco').disabled = true; $('excluir').hidden = false;
+      say('msg', 'Salvo. O site atualiza em 1 a 3 minutos' + ($('rasc').value === '1' ? ' (este artigo está como rascunho e não aparece no site).' : '.'), 'ok');
+      return loadList();
+    }).catch(function (e) { say('msg', e.message, 'er'); }).then(function () { $('salvar').disabled = false; });
+  }
+  function del() {
+    if (!cur) return;
+    if (!window.confirm('Excluir este artigo do site? Essa ação não pode ser desfeita pelo painel.')) return;
+    gh('/repos/' + REPO + '/contents/' + DIR + '/' + cur.slug + '.md', { method: 'DELETE', body: { message: 'Remove artigo: ' + cur.slug, sha: cur.sha, branch: BR } }).then(function () { clearForm(); say('msg', 'Artigo excluído. O site atualiza em 1 a 3 minutos.', 'ok'); return loadList(); }).catch(function (e) { say('msg', e.message, 'er'); });
+  }
+
+  // formatação
+  function wrap(a, b, ph) { var t = $('corpo'), s = t.selectionStart, e = t.selectionEnd, v = t.value, sel = v.slice(s, e) || ph; t.value = v.slice(0, s) + a + sel + b + v.slice(e); t.focus(); t.selectionStart = s + a.length; t.selectionEnd = s + a.length + sel.length; preview(); }
+  function linePrefix(p) { var t = $('corpo'), s = t.selectionStart, v = t.value, ls = v.lastIndexOf('\n', s - 1) + 1; t.value = v.slice(0, ls) + p + v.slice(ls); t.focus(); t.selectionStart = t.selectionEnd = s + p.length; preview(); }
+  var F = { b: function () { wrap('**', '**', 'texto'); }, i: function () { wrap('*', '*', 'texto'); }, h2: function () { linePrefix('## '); }, h3: function () { linePrefix('### '); }, ul: function () { linePrefix('- '); }, q: function () { linePrefix('> '); }, a: function () { var u = window.prompt('Endereço do link (https://...)', 'https://'); if (u) wrap('[', '](' + u + ')', 'texto do link'); } };
+  Array.prototype.forEach.call(document.querySelectorAll('[data-f]'), function (b) { b.addEventListener('click', function () { F[b.dataset.f](); }); });
+  $('btnImg').addEventListener('click', function () { $('arqImg').click(); });
+  $('arqImg').addEventListener('change', function () {
+    var f = this.files[0]; this.value = ''; if (!f) return;
+    if (f.size > 3 * 1024 * 1024) { say('msg', 'A imagem tem mais de 3 MB. Reduza e tente de novo.', 'er'); return; }
+    var alt = window.prompt('Descreva a imagem em uma frase (texto alternativo, para acessibilidade):', ''); if (alt === null) return;
+    var name = Date.now() + '-' + slugify(f.name.replace(/\.[^.]+$/, '')) + '.' + (f.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '');
+    say('msg', 'Enviando imagem...', 'in');
+    var rd = new FileReader();
+    rd.onload = function () {
+      var data = String(rd.result).split(',')[1];
+      gh('/repos/' + REPO + '/contents/imagens-artigos/' + name, { method: 'PUT', body: { message: 'Imagem: ' + name, content: data, branch: BR } }).then(function () { wrap('\n![' + alt.replace(/[\[\]]/g, '') + '](/imagens-artigos/' + name + ')\n', '', ''); say('msg', 'Imagem enviada e inserida no texto.', 'ok'); }).catch(function (e) { say('msg', e.message, 'er'); });
+    };
+    rd.readAsDataURL(f);
+  });
+
+  $('corpo').addEventListener('input', preview);
+  $('titulo').addEventListener('input', function () { if (!cur && !$('endereco').dataset.touched) $('endereco').value = slugify($('titulo').value); });
+  $('endereco').addEventListener('input', function () { $('endereco').dataset.touched = '1'; });
+  $('novo').addEventListener('click', function () { delete $('endereco').dataset.touched; clearForm(); });
+  $('salvar').addEventListener('click', save);
+  $('excluir').addEventListener('click', del);
+  $('sair').addEventListener('click', function () { try { localStorage.removeItem('rb-admin-token'); } catch (e) { } token = ''; show('login'); });
+  $('entrar').addEventListener('click', function () {
+    token = $('tok').value.trim(); if (!token) return;
+    say('loginMsg', 'Verificando...', 'in');
+    gh('/repos/' + REPO).then(function (r) {
+      if (!r.permissions || !r.permissions.push) throw new Error('Este token não tem permissão de escrita no repositório.');
+      try { localStorage.setItem('rb-admin-token', token); } catch (e) { }
+      $('tok').value = ''; say('loginMsg', ''); start();
+    }).catch(function (e) { token = ''; say('loginMsg', e.message, 'er'); });
+  });
+  function start() { show('app'); clearForm(); loadList().catch(function (e) { say('msg', e.message, 'er'); if (/Token/.test(e.message)) show('login'); }); }
+  if (token) start(); else show('login');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+// Gera as páginas dos artigos e o índice de busca a partir de content/artigos/*.md.
+// Uso: node build-artigos.js _site
+const fs = require('fs');
+const path = require('path');
+const md = require('./md.js');
+
+const OUT = path.resolve(process.argv[2] || '_site');
+const SITE = 'https://rbnegociosin.com.br';
+const SRC = path.join(__dirname, 'content', 'artigos');
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+
+function unq(v) {
+  v = v.trim();
+  if (v[0] === '"') { try { return JSON.parse(v); } catch (e) { return v.slice(1, -1); } }
+  if (v[0] === "'") return v.slice(1, -1).replace(/''/g, "'");
+  return v;
+}
+function parseFM(src) {
+  const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(src);
+  if (!m) return { data: {}, body: src };
+  const data = {};
+  const lines = m[1].split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const km = /^([A-Za-z_][\w-]*):\s*(.*)$/.exec(lines[i]);
+    if (!km) continue;
+    const k = km[1]; let v = km[2];
+    if (v === '' || /^[>|][-+]?$/.test(v)) {
+      const buf = [];
+      while (i + 1 < lines.length && /^\s+/.test(lines[i + 1])) { i++; buf.push(lines[i].trim()); }
+      if (buf.length && buf.every((b) => /^-\s/.test(b))) data[k] = buf.map((b) => unq(b.replace(/^-\s+/, '')));
+      else data[k] = buf.join(v[0] === '|' ? '\n' : ' ');
+    } else if (v[0] === '[') {
+      try { data[k] = JSON.parse(v); } catch (e) { data[k] = v.slice(1, -1).split(',').map(unq).filter(Boolean); }
+    } else if (v === 'true' || v === 'false') data[k] = v === 'true';
+    else data[k] = unq(v);
+  }
+  return { data: data, body: m[2] };
+}
+function fmtDate(d) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || '');
+  return m ? Number(m[3]) + ' de ' + MESES[Number(m[2]) - 1] + ' de ' + m[1] : '';
+}
+const esc = md.esc;
+
+function page(a, html) {
+  const url = SITE + '/artigos/' + a.slug + '/';
+  const desc = esc(a.summary || a.text.slice(0, 160));
+  return `<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(a.title)} | RB Negócios Internacionais</title>
+<meta name="description" content="${desc}">
+<link rel="canonical" href="${url}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="${esc(a.title)}">
+<meta property="og:description" content="${desc}">
+<meta property="og:url" content="${url}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F7F4EE;color:#0E2238;font-family:'Inter',system-ui,sans-serif;font-size:18px;line-height:1.7}
+a{color:#9E3720}a:hover{color:#0E2238}
+.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:16px;background:#fff;padding:8px 12px;z-index:9}
+header{border-bottom:1px solid #DDD5C4}
+.bar{max-width:760px;margin:0 auto;padding:18px 24px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.bar a{font-weight:600;text-decoration:none;color:#0E2238}
+.bar a:hover{text-decoration:underline}
+main{max-width:760px;margin:0 auto;padding:48px 24px 72px}
+.meta{font-size:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#46586B}
+h1{font-family:'Newsreader',Georgia,serif;font-weight:500;font-size:clamp(34px,6vw,52px);line-height:1.08;letter-spacing:-.02em;margin:12px 0 16px}
+.lead{font-size:21px;line-height:1.55;color:#46586B;margin:0 0 32px}
+h2,h3,h4{font-family:'Newsreader',Georgia,serif;font-weight:500;line-height:1.2;margin:40px 0 12px}
+h2{font-size:32px}h3{font-size:26px}h4{font-size:21px}
+p,ul,ol,blockquote,pre,.tabela{margin:0 0 20px}
+li{margin-bottom:6px}
+blockquote{border-left:4px solid #9E3720;padding:4px 0 4px 20px;color:#46586B}
+blockquote p{margin:0 0 8px}
+img{max-width:100%;height:auto;border-radius:12px}
+code{background:#EDE7DA;padding:2px 6px;border-radius:6px;font-size:.9em}
+pre{background:#0E2238;color:#F7F4EE;padding:16px;border-radius:12px;overflow:auto}pre code{background:none;padding:0}
+hr{border:0;border-top:1px solid #DDD5C4;margin:32px 0}
+.tabela{overflow:auto}table{border-collapse:collapse;width:100%;font-size:16px}th,td{border:1px solid #DDD5C4;padding:8px 12px;text-align:left}th{background:#EDE7DA}
+.aviso{margin-top:48px;padding-top:20px;border-top:1px solid #DDD5C4;font-size:15px;color:#46586B}
+footer{border-top:1px solid #DDD5C4}
+footer div{max-width:760px;margin:0 auto;padding:24px;font-size:14px;color:#46586B;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+</style>
+</head>
+<body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<header><div class="bar"><a href="/">RB Negócios Internacionais</a><a href="/#artigos">Todos os artigos</a></div></header>
+<main id="conteudo">
+<p class="meta">${esc(fmtDate(a.date))}${a.tags.length ? ' · ' + esc(a.tags.join(' · ')) : ''} · ${a.min} min de leitura</p>
+<h1>${esc(a.title)}</h1>
+${a.summary ? '<p class="lead">' + esc(a.summary) + '</p>' : ''}
+${html}
+<p class="aviso">Conteúdo educativo. Não substitui consultoria profissional. Confira sempre as regras vigentes nas fontes oficiais.</p>
+</main>
+<footer><div><span>© 2026 RB Negócios Internacionais</span><a href="/privacidade.html">Política de Privacidade</a></div></footer>
+</body>
+</html>
+`;
+}
+
+function main() {
+  const arts = [];
+  if (fs.existsSync(SRC)) {
+    for (const f of fs.readdirSync(SRC)) {
+      if (!/\.md$/i.test(f)) continue;
+      const slug = f.replace(/\.md$/i, '');
+      if (!/^[a-z0-9][a-z0-9-]*$/.test(slug)) { console.warn('ignorado (nome inválido):', f); continue; }
+      const { data, body } = parseFM(fs.readFileSync(path.join(SRC, f), 'utf8'));
+      if (data.draft === true || data.rascunho === true) continue;
+      const text = md.plain(body);
+      arts.push({
+        slug: slug,
+        title: String(data.title || slug),
+        date: String(data.date || '').slice(0, 10),
+        summary: String(data.summary || ''),
+        tags: (Array.isArray(data.tags) ? data.tags : String(data.tags || '').split(',')).map((t) => String(t).trim()).filter(Boolean),
+        text: text,
+        min: Math.max(1, Math.round(text.split(/\s+/).length / 200)),
+        html: md.render(body)
+      });
+    }
+  }
+  arts.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.title.localeCompare(b.title)));
+  fs.mkdirSync(path.join(OUT, 'artigos'), { recursive: true });
+  for (const a of arts) {
+    const d = path.join(OUT, 'artigos', a.slug);
+    fs.mkdirSync(d, { recursive: true });
+    fs.writeFileSync(path.join(d, 'index.html'), page(a, a.html));
+  }
+  fs.writeFileSync(path.join(OUT, 'artigos', 'index.json'), JSON.stringify(arts.map((a) => ({ slug: a.slug, title: a.title, date: a.date, summary: a.summary, tags: a.tags, min: a.min, text: a.text.slice(0, 30000) }))));
+  // imagens enviadas pelo painel
+  const img = path.join(__dirname, 'imagens-artigos');
+  if (fs.existsSync(img)) fs.cpSync(img, path.join(OUT, 'imagens-artigos'), { recursive: true });
+  // painel
+  const adm = path.join(__dirname, 'admin');
+  if (fs.existsSync(adm)) fs.cpSync(adm, path.join(OUT, 'admin'), { recursive: true });
+  // mapa do site e robots
+  const urls = [SITE + '/'].concat(arts.map((a) => SITE + '/artigos/' + a.slug + '/'));
+  fs.writeFileSync(path.join(OUT, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map((u) => '<url><loc>' + u + '</loc></url>').join('\n') + '\n</urlset>\n');
+  if (!fs.existsSync(path.join(OUT, 'robots.txt'))) fs.writeFileSync(path.join(OUT, 'robots.txt'), 'User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: ' + SITE + '/sitemap.xml\n');
+  console.log(arts.length + ' artigo(s) gerado(s) em ' + OUT);
+}
+main();
