@@ -43,6 +43,9 @@ try { if (localStorage.getItem('rb-consent') === 'ads-accepted') window.rbLoadAd
 body{margin:0}
 *{box-sizing:border-box}
 sc-for,sc-if{display:contents}
+[data-keep]:has(ins[data-ad-status=unfilled]){display:none!important}
+[data-keep] ins[data-ad-status=unfilled]{display:none!important}
+[data-keep][data-kind=feed]:empty{margin-top:-16px}
 a{color:#0E2238}
 a:hover{color:#9E3720}
 a:focus-visible,button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #1F5F6B;outline-offset:3px}
