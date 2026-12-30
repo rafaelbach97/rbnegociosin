@@ -89,10 +89,10 @@ code{background:var(--sand);padding:1px 6px;border-radius:6px}
 <div style="margin-bottom:6px"><label for="endereco">Endereço do artigo <span class="hint">(só letras minúsculas, números e hífen; não muda depois de salvo)</span></label><input id="endereco" type="text"></div>
 <div class="ed" style="margin-top:14px">
 <div>
-<label for="corpo">Texto</label>
+<label for="corpo">Texto <span class="hint">(para pôr uma imagem: clique onde ela deve ficar e use "Inserir imagem", ou cole/arraste a imagem aqui)</span></label>
 <div class="tools" role="toolbar" aria-label="Formatação">
 <button type="button" data-f="b">Negrito</button><button type="button" data-f="i">Itálico</button><button type="button" data-f="h2">Título</button><button type="button" data-f="h3">Subtítulo</button><button type="button" data-f="ul">Lista</button><button type="button" data-f="q">Citação</button><button type="button" data-f="a">Link</button>
-<button type="button" id="btnImg">Imagem</button><input type="file" id="arqImg" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+<button type="button" id="btnImg">Inserir imagem</button><input type="file" id="arqImg" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
 </div>
 <textarea id="corpo" spellcheck="true"></textarea>
 </div>
@@ -113,7 +113,7 @@ code{background:var(--sand);padding:1px 6px;border-radius:6px}
 (function () {
   var REPO = 'rafaelbach97/rbnegociosin', BR = 'main', DIR = 'content/artigos', API = 'https://api.github.com';
   var $ = function (id) { return document.getElementById(id); };
-  var token = '', cur = null; // cur: { slug, sha } do artigo aberto; null = novo
+  var blobs = {}, token = '', cur = null; // cur: { slug, sha } do artigo aberto; null = novo
   try { token = localStorage.getItem('rb-admin-token') || ''; } catch (e) { }
 
   function say(id, text, kind) { var el = $(id); el.className = text ? 'msg ' + (kind || 'in') : ''; el.textContent = text || ''; }
@@ -151,7 +151,11 @@ code{background:var(--sand);padding:1px 6px;border-radius:6px}
   }
 
   function show(which) { $('login').hidden = which !== 'login'; $('app').hidden = which !== 'app'; $('sair').hidden = which !== 'app'; }
-  function preview() { $('prev').innerHTML = window.RBmd.render($('corpo').value); }
+  function preview() {
+    var h = window.RBmd.render($('corpo').value);
+    $('prev').innerHTML = h;
+    Array.prototype.forEach.call($('prev').querySelectorAll('img'), function (im) { var k = im.getAttribute('src'); if (blobs[k]) im.src = blobs[k]; });
+  }
   function clearForm() {
     cur = null; $('titulo').value = ''; $('data').value = today(); $('resumo').value = ''; $('tags').value = ''; $('rasc').value = '0'; $('endereco').value = ''; $('endereco').disabled = false; $('corpo').value = ''; $('excluir').hidden = true; say('msg', ''); preview(); mark();
   }
@@ -220,20 +224,42 @@ code{background:var(--sand);padding:1px 6px;border-radius:6px}
   var F = { b: function () { wrap('**', '**', 'texto'); }, i: function () { wrap('*', '*', 'texto'); }, h2: function () { linePrefix('## '); }, h3: function () { linePrefix('### '); }, ul: function () { linePrefix('- '); }, q: function () { linePrefix('> '); }, a: function () { var u = window.prompt('Endereço do link (https://...)', 'https://'); if (u) wrap('[', '](' + u + ')', 'texto do link'); } };
   Array.prototype.forEach.call(document.querySelectorAll('[data-f]'), function (b) { b.addEventListener('click', function () { F[b.dataset.f](); }); });
   $('btnImg').addEventListener('click', function () { $('arqImg').click(); });
-  $('arqImg').addEventListener('change', function () {
-    var f = this.files[0]; this.value = ''; if (!f) return;
-    if (f.size > 3 * 1024 * 1024) { say('msg', 'A imagem tem mais de 3 MB. Reduza e tente de novo.', 'er'); return; }
-    var alt = window.prompt('Descreva a imagem em uma frase (texto alternativo, para acessibilidade):', ''); if (alt === null) return;
-    var name = Date.now() + '-' + slugify(f.name.replace(/\.[^.]+$/, '')) + '.' + (f.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '');
+  function shrink(f) {
+    return new Promise(function (ok) {
+      if (/gif$/.test(f.type) || !/^image\//.test(f.type)) return ok({ blob: f, ext: (f.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '') });
+      var im = new Image(), u = URL.createObjectURL(f);
+      im.onload = function () {
+        var w = im.naturalWidth, h = im.naturalHeight, m = 1600, k = Math.min(1, m / Math.max(w, h)), c = document.createElement('canvas');
+        c.width = Math.round(w * k); c.height = Math.round(h * k);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+        var png = f.type === 'image/png';
+        c.toBlob(function (bl) { ok(bl ? { blob: bl, ext: png ? 'png' : 'jpg' } : { blob: f, ext: 'png' }); }, png ? 'image/png' : 'image/jpeg', 0.85);
+      };
+      im.onerror = function () { URL.revokeObjectURL(u); ok({ blob: f, ext: (f.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '') }); };
+      im.src = u;
+    });
+  }
+  function sendImg(f) {
+    if (!f || !/^image\//.test(f.type)) { say('msg', 'Esse arquivo não é uma imagem.', 'er'); return; }
+    var alt = window.prompt('Descreva a imagem em uma frase (texto alternativo, para acessibilidade). Pode deixar em branco:', '');
+    if (alt === null) return;
     say('msg', 'Enviando imagem...', 'in');
-    var rd = new FileReader();
-    rd.onload = function () {
-      var data = String(rd.result).split(',')[1];
-      gh('/repos/' + REPO + '/contents/imagens-artigos/' + name, { method: 'PUT', body: { message: 'Imagem: ' + name, content: data, branch: BR } }).then(function () { wrap('\n![' + alt.replace(/[\[\]]/g, '') + '](/imagens-artigos/' + name + ')\n', '', ''); say('msg', 'Imagem enviada e inserida no texto.', 'ok'); }).catch(function (e) { say('msg', e.message, 'er'); });
-    };
-    rd.readAsDataURL(f);
-  });
-
+    shrink(f).then(function (r) {
+      if (r.blob.size > 4 * 1024 * 1024) throw new Error('A imagem continua com mais de 4 MB. Use uma menor.');
+      var name = Date.now() + '-' + (slugify((f.name || 'imagem').replace(/\.[^.]+$/, '')) || 'imagem') + '.' + (r.ext || 'png');
+      return new Promise(function (ok, no) { var rd = new FileReader(); rd.onload = function () { ok(String(rd.result).split(',')[1]); }; rd.onerror = no; rd.readAsDataURL(r.blob); }).then(function (data) {
+        return gh('/repos/' + REPO + '/contents/imagens-artigos/' + name, { method: 'PUT', body: { message: 'Imagem: ' + name, content: data, branch: BR } });
+      }).then(function () {
+        blobs['/imagens-artigos/' + name] = URL.createObjectURL(r.blob);
+        wrap('\n\n![' + alt.replace(/[\[\]]/g, '') + '](/imagens-artigos/' + name + ')\n\n', '', '');
+        say('msg', 'Imagem enviada e colocada no texto, onde estava o cursor.', 'ok');
+      });
+    }).catch(function (e) { say('msg', e.message || 'Falha ao enviar a imagem.', 'er'); });
+  }
+  $('arqImg').addEventListener('change', function () { var f = this.files[0]; this.value = ''; sendImg(f); });
+  $('corpo').addEventListener('paste', function (e) { var it = Array.prototype.find.call((e.clipboardData && e.clipboardData.items) || [], function (x) { return /^image\//.test(x.type); }); if (it) { e.preventDefault(); sendImg(it.getAsFile()); } });
+  $('corpo').addEventListener('dragover', function (e) { e.preventDefault(); });
+  $('corpo').addEventListener('drop', function (e) { var f = e.dataTransfer && e.dataTransfer.files[0]; if (f && /^image\//.test(f.type)) { e.preventDefault(); var t = $('corpo'); if (document.caretPositionFromPoint) { var c = document.caretPositionFromPoint(e.clientX, e.clientY); } t.focus(); sendImg(f); } });
   $('corpo').addEventListener('input', preview);
   $('titulo').addEventListener('input', function () { if (!cur && !$('endereco').dataset.touched) $('endereco').value = slugify($('titulo').value); });
   $('endereco').addEventListener('input', function () { $('endereco').dataset.touched = '1'; });
