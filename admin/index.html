@@ -77,7 +77,7 @@ code{background:var(--sand);padding:1px 6px;border-radius:6px}
 <div class="list" id="lista" aria-label="Artigos já publicados"></div>
 <p class="hint" id="vazio" hidden>Nenhum artigo ainda.</p>
 </aside>
-<div class="card">
+<div class="card" id="editor">
 <div class="row">
 <div><label for="titulo">Título</label><input id="titulo" type="text" maxlength="140"></div>
 <div><label for="data">Data</label><input id="data" type="date"></div>
@@ -122,6 +122,7 @@ code{background:var(--sand);padding:1px 6px;border-radius:6px}
     opt = opt || {};
     return fetch(API + path, {
       method: opt.method || 'GET',
+      cache: 'no-store',
       headers: Object.assign({ 'Authorization': 'Bearer ' + token, 'Accept': opt.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }, opt.body ? { 'Content-Type': 'application/json' } : {}),
       body: opt.body ? JSON.stringify(opt.body) : undefined
     }).then(function (r) {
@@ -183,7 +184,7 @@ code{background:var(--sand);padding:1px 6px;border-radius:6px}
     });
   }
   function openArt(slug) {
-    say('msg', 'Abrindo...', 'in');
+    say('msg', 'Abrindo...', 'in'); $('editor').scrollIntoView({ block: 'start' });
     gh('/repos/' + REPO + '/contents/' + DIR + '/' + slug + '.md?ref=' + BR).then(function (meta) {
       return gh('/repos/' + REPO + '/contents/' + DIR + '/' + slug + '.md?ref=' + BR, { raw: true }).then(function (t) {
         var p = parse(t);
@@ -191,7 +192,7 @@ code{background:var(--sand);padding:1px 6px;border-radius:6px}
         $('titulo').value = p.d.title || ''; $('data').value = (p.d.date || today()).slice(0, 10); $('resumo').value = p.d.summary || '';
         $('tags').value = Array.isArray(p.d.tags) ? p.d.tags.join(', ') : (p.d.tags || ''); $('rasc').value = p.d.draft === true ? '1' : '0';
         $('endereco').value = slug; $('endereco').disabled = true; $('corpo').value = p.body.replace(/^\n+/, ''); $('excluir').hidden = false;
-        say('msg', ''); preview(); mark(); window.scrollTo(0, 0);
+        say('msg', 'Artigo aberto para edição: ' + (p.d.title || slug), 'ok'); preview(); mark(); $('editor').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('titulo').focus({ preventScroll: true });
       });
     }).catch(function (e) { say('msg', e.message, 'er'); });
   }
