@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Painel de artigos | RB Negócios Internacionais</title>
+<title>Painel de publicações | RB Negócios Internacionais</title>
 <style>
 :root{--bg:#F7F4EE;--ink:#0E2238;--mut:#46586B;--line:#DDD5C4;--sand:#EDE7DA;--acc:#9E3720;--ok:#1F5F6B}
 *{box-sizing:border-box}
@@ -50,7 +50,7 @@ code{background:var(--sand);padding:1px 6px;border-radius:6px}
 <body>
 <div class="wrap">
 <div class="top">
-<h1>Painel de artigos</h1>
+<h1>Painel de publicações</h1>
 <div style="display:flex;gap:10px;flex-wrap:wrap"><a href="/" style="align-self:center">Ver o site</a><button id="sair" hidden>Sair</button></div>
 </div>
 
@@ -72,10 +72,10 @@ code{background:var(--sand);padding:1px 6px;border-radius:6px}
 <section id="app" hidden>
 <div class="grid">
 <aside class="card">
-<button class="pri" id="novo" style="width:100%">Novo artigo</button>
-<h2 style="font-size:20px;margin-top:18px">Já publicados</h2><p class="hint" style="margin:4px 0 0">Clique em um artigo para editar.</p>
-<div class="list" id="lista" aria-label="Artigos já publicados"></div>
-<p class="hint" id="vazio" hidden>Nenhum artigo ainda.</p>
+<button class="pri" id="novo" style="width:100%">Nova publicação</button>
+<h2 style="font-size:20px;margin-top:18px">Já publicados</h2><p class="hint" style="margin:4px 0 0">Clique em uma publicação para editar.</p>
+<div class="list" id="lista" aria-label="Publicações já publicadas"></div>
+<p class="hint" id="vazio" hidden>Nenhuma publicação ainda.</p>
 </aside>
 <div class="card" id="editor">
 <div class="row">
@@ -87,7 +87,7 @@ code{background:var(--sand);padding:1px 6px;border-radius:6px}
 <div><label for="tags">Temas, separados por vírgula</label><input id="tags" type="text" placeholder="Incoterms, Exportação"></div>
 <div><label for="rasc">Situação</label><select id="rasc" style="width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff"><option value="0">Publicado</option><option value="1">Rascunho (não aparece no site)</option></select></div>
 </div>
-<div style="margin-bottom:6px"><label for="endereco">Endereço do artigo <span class="hint">(só letras minúsculas, números e hífen; não muda depois de salvo)</span></label><input id="endereco" type="text"></div>
+<div style="margin-bottom:6px"><label for="endereco">Endereço da publicação <span class="hint">(só letras minúsculas, números e hífen; não muda depois de salvo)</span></label><input id="endereco" type="text"></div>
 <div class="ed" style="margin-top:14px">
 <div>
 <label for="corpo">Texto <span class="hint">(para pôr uma imagem: clique onde ela deve ficar e use "Inserir imagem", ou cole/arraste a imagem aqui)</span></label>
@@ -193,7 +193,7 @@ code{background:var(--sand);padding:1px 6px;border-radius:6px}
         $('titulo').value = p.d.title || ''; $('data').value = (p.d.date || today()).slice(0, 10); $('resumo').value = p.d.summary || '';
         $('tags').value = Array.isArray(p.d.tags) ? p.d.tags.join(', ') : (p.d.tags || ''); $('rasc').value = p.d.draft === true ? '1' : '0';
         $('endereco').value = slug; $('endereco').disabled = true; $('corpo').value = p.body.replace(/^\n+/, ''); $('excluir').hidden = false;
-        say('msg', 'Artigo aberto para edição: ' + (p.d.title || slug), 'ok'); preview(); mark(); $('editor').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('titulo').focus({ preventScroll: true });
+        say('msg', 'Publicação aberta para edição: ' + (p.d.title || slug), 'ok'); preview(); mark(); $('editor').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('titulo').focus({ preventScroll: true });
       });
     }).catch(function (e) { say('msg', e.message, 'er'); });
   }
@@ -208,17 +208,17 @@ code{background:var(--sand);padding:1px 6px;border-radius:6px}
     var go = function (sha) {
       return gh('/repos/' + REPO + '/contents/' + path, { method: 'PUT', body: { message: (sha ? 'Atualiza artigo: ' : 'Novo artigo: ') + title, content: b64(build()), branch: BR, sha: sha || undefined } });
     };
-    var pre = cur ? Promise.resolve(cur.sha) : gh('/repos/' + REPO + '/contents/' + path + '?ref=' + BR, { soft404: true }).then(function (x) { if (x) throw new Error('Já existe um artigo com esse endereço. Mude o endereço.'); return null; });
+    var pre = cur ? Promise.resolve(cur.sha) : gh('/repos/' + REPO + '/contents/' + path + '?ref=' + BR, { soft404: true }).then(function (x) { if (x) throw new Error('Já existe uma publicação com esse endereço. Mude o endereço.'); return null; });
     pre.then(go).then(function (r) {
       cur = { slug: slug, sha: r.content.sha }; $('endereco').value = slug; $('endereco').disabled = true; $('excluir').hidden = false;
-      say('msg', 'Salvo. O site atualiza em 1 a 3 minutos' + ($('rasc').value === '1' ? ' (este artigo está como rascunho e não aparece no site).' : '.'), 'ok');
+      say('msg', 'Salvo. O site atualiza em 1 a 3 minutos' + ($('rasc').value === '1' ? ' (esta publicação está como rascunho e não aparece no site).' : '.'), 'ok');
       return loadList();
     }).catch(function (e) { say('msg', e.message, 'er'); }).then(function () { $('salvar').disabled = false; });
   }
   function del() {
     if (!cur) return;
-    if (!window.confirm('Excluir este artigo do site? Essa ação não pode ser desfeita pelo painel.')) return;
-    gh('/repos/' + REPO + '/contents/' + DIR + '/' + cur.slug + '.md', { method: 'DELETE', body: { message: 'Remove artigo: ' + cur.slug, sha: cur.sha, branch: BR } }).then(function () { clearForm(); say('msg', 'Artigo excluído. O site atualiza em 1 a 3 minutos.', 'ok'); return loadList(); }).catch(function (e) { say('msg', e.message, 'er'); });
+    if (!window.confirm('Excluir esta publicação do site? Essa ação não pode ser desfeita pelo painel.')) return;
+    gh('/repos/' + REPO + '/contents/' + DIR + '/' + cur.slug + '.md', { method: 'DELETE', body: { message: 'Remove artigo: ' + cur.slug, sha: cur.sha, branch: BR } }).then(function () { clearForm(); say('msg', 'Publicação excluída. O site atualiza em 1 a 3 minutos.', 'ok'); return loadList(); }).catch(function (e) { say('msg', e.message, 'er'); });
   }
 
   // formatação
