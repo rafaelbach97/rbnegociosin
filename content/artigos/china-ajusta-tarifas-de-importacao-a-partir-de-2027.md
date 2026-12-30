@@ -6,8 +6,6 @@ summary: "A partir de 1º de janeiro de 2027, a China muda alíquotas e linhas t
 tags: ["China","Tarifas","Importação","Notícias"]
 draft: false
 ---
-
-
 ![Fonte: 4045 - Magnific.com Arquitetura metrópole financeiro asiático marco parques](/imagens-artigos/1798591618181-architecture-metropolis-financial-asian-landmark-parks.jpg)
 
 
