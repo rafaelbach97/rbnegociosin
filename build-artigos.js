@@ -173,7 +173,7 @@ function main() {
   if (fs.existsSync(adm)) fs.cpSync(adm, path.join(OUT, 'admin'), { recursive: true });
   // mapa do site e robots
   // cada página do site tem o seu endereço (cópia do index.html com roteamento por caminho)
-  const spa = ['ncm', 'comex', 'cambio', 'containers', 'incoterms', 'horarios', 'publicacoes', 'sobre', 'termos', 'privacidade'];
+  const spa = ['exportar', 'ncm', 'comex', 'cambio', 'containers', 'incoterms', 'horarios', 'publicacoes', 'sobre', 'termos', 'privacidade'];
   const home = path.join(OUT, 'index.html');
   for (let n = 2; n <= Math.ceil(arts.length / 10); n++) spa.push('publicacoes/pagina/' + n);
   if (fs.existsSync(home)) spa.forEach((d) => { fs.mkdirSync(path.join(OUT, d), { recursive: true }); fs.copyFileSync(home, path.join(OUT, d, 'index.html')); });
