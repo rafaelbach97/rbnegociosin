@@ -65,9 +65,15 @@ body{margin:0;background:#F7F4EE;color:#0E2238;font-family:'Inter',system-ui,san
 a{color:#9E3720}a:hover{color:#0E2238}
 .skip{position:absolute;left:-999px}.skip:focus{left:16px;top:16px;background:#fff;padding:8px 12px;z-index:9}
 header{border-bottom:1px solid #DDD5C4}
-.bar{max-width:760px;margin:0 auto;padding:18px 24px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
-.bar a{font-weight:600;text-decoration:none;color:#0E2238}
-.bar a:hover{text-decoration:underline}
+.bar{max-width:1200px;margin:0 auto;padding:16px 24px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.bar a{font-weight:600;font-size:15px;text-decoration:none;color:#0E2238}
+.bar nav{display:flex;flex-wrap:wrap;gap:4px}
+.bar nav a{padding:9px 16px;border-radius:999px}
+.bar nav a:hover{background:#EDE7DA;color:#0E2238}
+.bar nav a[aria-current]{background:#0E2238;color:#F7F4EE}
+.bar .brand{display:flex;align-items:center;gap:14px;max-width:100%}
+.bar .brand img{display:block;width:auto;height:44px}
+.bar .brand span{font-weight:500;color:#46586B;letter-spacing:.02em}
 main{max-width:760px;margin:0 auto;padding:48px 24px 72px}
 .meta{font-size:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#46586B}
 h1{font-family:'Newsreader',Georgia,serif;font-weight:500;font-size:clamp(34px,6vw,52px);line-height:1.08;letter-spacing:-.02em;margin:12px 0 16px}
@@ -84,13 +90,15 @@ pre{background:#0E2238;color:#F7F4EE;padding:16px;border-radius:12px;overflow:au
 hr{border:0;border-top:1px solid #DDD5C4;margin:32px 0}
 .tabela{overflow:auto}table{border-collapse:collapse;width:100%;font-size:16px}th,td{border:1px solid #DDD5C4;padding:8px 12px;text-align:left}th{background:#EDE7DA}
 .aviso{margin-top:48px;padding-top:20px;border-top:1px solid #DDD5C4;font-size:15px;color:#46586B}
-footer{border-top:1px solid #DDD5C4}
-footer div{max-width:760px;margin:0 auto;padding:24px;font-size:14px;color:#46586B;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+footer{border-top:1px solid #DDD5C4;max-width:1200px;margin:0 auto;padding:32px 24px;font-size:14px;line-height:1.6;color:#46586B}
+.f1{display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between;margin-bottom:16px}.fn{font-weight:600;color:#0E2238}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 24px;margin-bottom:16px}footer nav a{color:#0E2238;font-weight:600}
+.f3{font-size:13px;margin:0}
 </style>
 </head>
 <body>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
-<header><div class="bar"><a href="/">RB Negócios Internacionais</a><a href="/#artigos">Todos os artigos</a></div></header>
+<header><div class="bar"><a class="brand" href="/" aria-label="RB Negócios Internacionais, ir para o início"><img src="/logo.png" alt="" height="44"><span>Negócios Internacionais</span></a><nav aria-label="Principal"><a href="/">Início</a><a href="/#ncm">NCM</a><a href="/#comex">Comex</a><a href="/#incoterms">Incoterms</a><a href="/#horarios">Horários</a><a href="/#artigos" aria-current="page">Artigos</a><a href="/#sobre">Sobre e contato</a></nav></div></header>
 <main id="conteudo">
 <p class="meta">${esc(fmtDate(a.date))}${a.tags.length ? ' · ' + esc(a.tags.join(' · ')) : ''} · ${a.min} min de leitura</p>
 <h1>${esc(a.title)}</h1>
@@ -98,7 +106,7 @@ ${a.summary ? '<p class="lead">' + esc(a.summary) + '</p>' : ''}
 ${html}
 <p class="aviso">Conteúdo educativo. Não substitui consultoria profissional. Confira sempre as regras vigentes nas fontes oficiais.</p>
 </main>
-<footer><div><span>© 2026 RB Negócios Internacionais</span><a href="/privacidade.html">Política de Privacidade</a></div></footer>
+<footer><div class="f1"><span class="fn">© 2026 RB Negócios Internacionais</span><span>Conteúdo educativo. Não substitui consultoria profissional.</span></div><nav aria-label="Informações legais"><a href="/privacidade.html">Política de privacidade</a><a href="/#termos">Termos de uso</a></nav><p class="f3">Incoterms® é marca registrada da Câmara de Comércio Internacional (ICC). Este site é independente e não tem vínculo com a ICC nem com os órgãos citados. As cotações e as regras vêm de fontes oficiais, indicadas em cada página.</p></footer>
 </body>
 </html>
 `;

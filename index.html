@@ -318,7 +318,7 @@ this.px[i] = Math.cos(la) * Math.cos(lo); this.py[i] = Math.cos(la) * Math.sin(l
 componentDidMount() {
 this.loadRates();
 this.loadArts();
-try { if (/^#artigos/.test(window.location.hash)) this.setState({ page: 'artigos' }); } catch (e) { }
+try { const hh = (window.location.hash || '').slice(1); if (['ncm', 'comex', 'incoterms', 'horarios', 'artigos', 'sobre', 'termos'].indexOf(hh) >= 0) this.setState({ page: hh }); } catch (e) { }
 this.rateTimer = setInterval(() => this.loadRates(), 6 * 3600 * 1000);
 try { if (!/^(ads-accepted|rejected)$/.test(window.localStorage.getItem('rb-consent') || '')) this.setState({ bannerOpen: true }); } catch (e) { this.setState({ bannerOpen: true }); }
 this.updateTimes(Date.now());
