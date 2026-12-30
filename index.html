@@ -337,7 +337,7 @@ this.px[i] = Math.cos(la) * Math.cos(lo); this.py[i] = Math.cos(la) * Math.sin(l
 componentDidMount() {
 this.loadRates();
 this.loadArts();
-try { const hh = (window.location.hash || '').slice(1); if (['ncm', 'comex', 'incoterms', 'horarios', 'artigos', 'sobre', 'termos'].indexOf(hh) >= 0) this.setState({ page: hh }); else if (hh === 'publicacoes') this.setState({ page: 'artigos' }); else if (hh === 'cambio' || hh === 'containers') this.setState({ page: 'comex', sub: hh }); } catch (e) { }
+try { const hh = (window.location.hash || '').slice(1); if (['ncm', 'comex', 'incoterms', 'horarios', 'artigos', 'sobre', 'termos'].indexOf(hh) >= 0) this.setState({ page: hh }); else if (hh === 'publicacoes') this.setState({ page: 'artigos' }); else if (hh === 'cambio' || hh === 'containers') this.setState({ page: 'comex', sub: hh }); if (hh && window.history && history.replaceState) history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) { }
 this.rateTimer = setInterval(() => this.loadRates(), 6 * 3600 * 1000);
 try { if (!/^(ads-accepted|rejected)$/.test(window.localStorage.getItem('rb-consent') || '')) this.setState({ bannerOpen: true }); } catch (e) { this.setState({ bannerOpen: true }); }
 this.updateTimes(Date.now());
