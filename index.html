@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="google-adsense-account" content="ca-pub-8557406862877611">
-<script src="traduzir.js"></script>
+<script src="/traduzir.js"></script>
 <script>
 // Anúncios do Google: só carregam depois que o visitante aceita no aviso de cookies.
 window.rbLoadAds = function () {
@@ -340,7 +340,7 @@ this.px[i] = Math.cos(la) * Math.cos(lo); this.py[i] = Math.cos(la) * Math.sin(l
 componentDidMount() {
 this.loadRates();
 this.loadArts();
-try { const hh = (window.location.hash || '').slice(1); if (['ncm', 'comex', 'incoterms', 'horarios', 'artigos', 'sobre', 'termos'].indexOf(hh) >= 0) this.setState({ page: hh }); else if (hh === 'publicacoes') this.setState({ page: 'artigos' }); else if (hh === 'cambio' || hh === 'containers') this.setState({ page: 'comex', sub: hh }); if (hh && window.history && history.replaceState) history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) { }
+try { this.applyPath(); window.addEventListener('popstate', () => { this.applyPath(); try { window.scrollTo(0, 0); } catch (e) { } }); } catch (e) { }
 this.rateTimer = setInterval(() => this.loadRates(), 6 * 3600 * 1000);
 try { if (!/^(ads-accepted|rejected)$/.test(window.localStorage.getItem('rb-consent') || '')) this.setState({ bannerOpen: true }); } catch (e) { this.setState({ bannerOpen: true }); }
 this.updateTimes(Date.now());
@@ -369,7 +369,7 @@ const q = (d) => pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '-' + d.getFul
 const one = (code) => {
 const url = "https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoMoedaPeriodo(moeda=@moeda,dataInicial=@dataInicial,dataFinalCotacao=@dataFinalCotacao)?%40moeda='" + code + "'&%40dataInicial='" + q(from) + "'&%40dataFinalCotacao='" + q(now) + "'&%24top=200&%24format=json";
 const get = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); });
-return get('cambio/' + code + '.json?t=' + Math.floor(Date.now() / 600000)).catch(() => get(url)).then((j) => {
+return get('/cambio/' + code + '.json?t=' + Math.floor(Date.now() / 600000)).catch(() => get(url)).then((j) => {
 const rows = (j && j.value) || [];
 const fech = rows.filter((x) => /fechamento/i.test(x.tipoBoletim || ''));
 const pick = (fech.length ? fech : rows).slice().sort((a, b) => String(a.dataHoraCotacao).localeCompare(String(b.dataHoraCotacao))).pop();
@@ -391,15 +391,40 @@ if (ok) self.setState({ live: live, fxErr: errTxt }); else self.setState({ fxErr
 
 loadArts() {
 const self = this;
-fetch('publicacoes/index.json?t=' + Math.floor(Date.now() / 300000)).then((r) => { if (!r.ok) throw new Error('http'); return r.json(); }).then((j) => {
+fetch('/publicacoes/index.json?t=' + Math.floor(Date.now() / 300000)).then((r) => { if (!r.ok) throw new Error('http'); return r.json(); }).then((j) => {
 const norm = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const arts = (Array.isArray(j) ? j : []).map((a) => Object.assign({}, a, { _n: norm([a.title, a.summary, (a.tags || []).join(' '), a.text].join(' ')) }));
 self.setState({ arts: arts });
 }).catch(() => { self.setState({ arts: 'err' }); });
 }
+pathFor(page, sub) {
+if (page === 'inicio') return '/';
+if (page === 'artigos') return '/publicacoes';
+if (page === 'comex') return '/' + (sub === 'containers' ? 'containers' : 'cambio');
+return '/' + page;
+}
+applyPath() {
+let p = (window.location.pathname || '/').replace(/\/+$/, '').replace(/^\//, '').toLowerCase();
+if (p === 'index.html') p = '';
+if (p === 'privacidade.html') p = 'privacidade';
+const hh = (window.location.hash || '').slice(1).toLowerCase();
+if (!p && hh) p = hh;
+let st = null;
+if (p === '') st = { page: 'inicio' };
+else if (p === 'publicacoes' || p === 'artigos') st = { page: 'artigos' };
+else if (p === 'cambio' || p === 'containers') st = { page: 'comex', sub: p };
+else if (p === 'comex') st = { page: 'comex', sub: 'cambio' };
+else if (['ncm', 'incoterms', 'horarios', 'sobre', 'termos', 'privacidade'].indexOf(p) >= 0) st = { page: p };
+if (st) this.setState(Object.assign({ playing: false }, st));
+if (hh && st && window.history && history.replaceState) history.replaceState(null, '', this.pathFor(st.page, st.sub) + window.location.search);
+}
+pushPath(page, sub) {
+try { const np = this.pathFor(page, sub); if (window.location.pathname.replace(/\/+$/, '') !== (np === '/' ? '' : np) && window.history && history.pushState) history.pushState(null, '', np); } catch (e) { }
+}
 goComex(sub) {
 this.stopPlay();
 this.setState({ page: 'comex', sub: sub, playing: false });
+this.pushPath('comex', sub);
 try { window.scrollTo(0, 0); } catch (e) { }
 try { const m = document.getElementById('conteudo'); if (m) m.focus({ preventScroll: true }); } catch (e) { }
 }
@@ -827,6 +852,7 @@ fmtM(mm) { return (mm / 1000).toFixed(3).replace('.', ',') + ' m'; }
 go(key) {
 if (key !== 'incoterms') this.stopPlay();
 this.setState({ page: key, playing: key === 'incoterms' ? this.state.playing : false });
+this.pushPath(key, this.state.sub);
 try { window.scrollTo(0, 0); } catch (e) { }
 try { const m = document.getElementById('conteudo'); if (m) m.focus({ preventScroll: true }); } catch (e) { }
 }
@@ -1178,7 +1204,7 @@ q: s.artQ,
 onQ: (e) => self.setState({ artQ: (e && e.target ? e.target.value : '') }),
 tags: allTags.map((t) => ({ label: t, pressed: s.artTag === t ? 'true' : 'false', bg: s.artTag === t ? '#0E2238' : '#FFFFFF', fg: s.artTag === t ? '#F7F4EE' : '#0E2238', go: () => self.setState({ artTag: s.artTag === t ? '' : t }) })),
 status: s.arts === null ? 'Carregando publicações...' : (s.arts === 'err' ? 'As publicações não puderam ser carregadas agora. Tente de novo em instantes.' : (AR.length === 0 ? 'As primeiras publicações estão a caminho.' : (filt.length === 0 ? 'Nenhuma publicação encontrada para essa busca.' : filt.length + (filt.length === 1 ? ' publicação' : ' publicações')))),
-items: filt.map((a) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(a.date || ''); return { href: 'publicacoes/' + a.slug + '/', title: a.title, summary: a.summary, meta: (m ? Number(m[3]) + ' de ' + MES[Number(m[2]) - 1] + ' de ' + m[1] : '') + ((a.tags || []).length ? ' · ' + a.tags.join(' · ') : '') }; })
+items: filt.map((a) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(a.date || ''); return { href: '/publicacoes/' + a.slug + '/', title: a.title, summary: a.summary, meta: (m ? Number(m[3]) + ' de ' + MES[Number(m[2]) - 1] + ' de ' + m[1] : '') + ((a.tags || []).length ? ' · ' + a.tags.join(' · ') : '') }; })
 };
 const cards = art.items.map((c) => Object.assign({ isAd: false, notAd: true, adKey: '' }, c));
 const feedItems = [];
