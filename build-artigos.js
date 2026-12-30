@@ -42,7 +42,9 @@ function fmtDate(d) {
 }
 const esc = md.esc;
 
-function page(a, html) {
+function page(a, html, newer, older) {
+  const arrow = (dir) => '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' + (dir === 'l' ? '<path d="M19 12H5M11 6l-6 6 6 6"/>' : '<path d="M5 12h14M13 6l6 6-6 6"/>') + '</svg>';
+  const pn = (newer || older) ? '<nav class="pn" aria-label="Outros artigos">' + (newer ? '<a class="pn-l" href="/artigos/' + newer.slug + '/" rel="prev" title="' + esc(newer.title) + '" aria-label="Artigo anterior (mais recente): ' + esc(newer.title) + '">' + arrow('l') + '<span>Mais recente</span></a>' : '<span></span>') + (older ? '<a class="pn-r" href="/artigos/' + older.slug + '/" rel="next" title="' + esc(older.title) + '" aria-label="Próximo artigo (publicado antes): ' + esc(older.title) + '"><span>Mais antigo</span>' + arrow('r') + '</a>' : '<span></span>') + '</nav>' : '';
   const url = SITE + '/artigos/' + a.slug + '/';
   const desc = esc(a.summary || a.text.slice(0, 160));
   return `<!doctype html>
@@ -74,7 +76,11 @@ header{border-bottom:1px solid #DDD5C4}
 .bar .brand{display:flex;align-items:center;gap:14px;max-width:100%}
 .bar .brand img{display:block;width:auto;height:44px}
 .bar .brand span{font-weight:500;color:#46586B;letter-spacing:.02em}
-main{max-width:760px;margin:0 auto;padding:48px 24px 72px}
+main{max-width:760px;margin:0 auto;padding:48px 24px 72px;position:relative}
+.pn{display:flex;justify-content:space-between;gap:12px;margin:-16px 0 24px}
+.pn a{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:2px solid #0E2238;color:#0E2238;font-size:15px;font-weight:600;text-decoration:none;background:#fff}
+.pn a:hover{background:#0E2238;color:#F7F4EE}
+@media(min-width:1180px){.pn{position:absolute;left:-96px;right:-96px;top:150px;margin:0;pointer-events:none}.pn a{pointer-events:auto;width:56px;height:56px;padding:0;justify-content:center}.pn a span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 .meta{font-size:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#46586B}
 h1{font-family:'Newsreader',Georgia,serif;font-weight:500;font-size:clamp(34px,6vw,52px);line-height:1.08;letter-spacing:-.02em;margin:12px 0 16px}
 .lead{font-size:21px;line-height:1.55;color:#46586B;margin:0 0 32px}
@@ -100,6 +106,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 24px;margin-bottom:16px}footer na
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 <header><div class="bar"><a class="brand" href="/" aria-label="RB Negócios Internacionais, ir para o início"><img src="/logo.png" alt="" height="44"><span>Negócios Internacionais</span></a><nav aria-label="Principal"><a href="/">Início</a><a href="/#ncm">NCM</a><a href="/#comex">Comex</a><a href="/#incoterms">Incoterms</a><a href="/#horarios">Horários</a><a href="/#artigos" aria-current="page">Artigos</a><a href="/#sobre">Sobre e contato</a></nav></div></header>
 <main id="conteudo">
+${pn}
 <p class="meta">${esc(fmtDate(a.date))}${a.tags.length ? ' · ' + esc(a.tags.join(' · ')) : ''} · ${a.min} min de leitura</p>
 <h1>${esc(a.title)}</h1>
 ${a.summary ? '<p class="lead">' + esc(a.summary) + '</p>' : ''}
@@ -138,10 +145,10 @@ function main() {
   const key = (a) => a.date + ' ' + a.time;
   arts.sort((a, b) => (key(a) < key(b) ? 1 : key(a) > key(b) ? -1 : a.title.localeCompare(b.title)));
   fs.mkdirSync(path.join(OUT, 'artigos'), { recursive: true });
-  for (const a of arts) {
+  for (const [i, a] of arts.entries()) {
     const d = path.join(OUT, 'artigos', a.slug);
     fs.mkdirSync(d, { recursive: true });
-    fs.writeFileSync(path.join(d, 'index.html'), page(a, a.html));
+    fs.writeFileSync(path.join(d, 'index.html'), page(a, a.html, arts[i - 1], arts[i + 1]));
   }
   fs.writeFileSync(path.join(OUT, 'artigos', 'index.json'), JSON.stringify(arts.map((a) => ({ slug: a.slug, title: a.title, date: a.date, summary: a.summary, tags: a.tags, min: a.min, text: a.text.slice(0, 30000) }))));
   // imagens enviadas pelo painel
