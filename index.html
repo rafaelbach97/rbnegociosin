@@ -388,7 +388,7 @@ if (ok) self.setState({ live: live, fxErr: errTxt }); else self.setState({ fxErr
 
 loadArts() {
 const self = this;
-fetch('artigos/index.json?t=' + Math.floor(Date.now() / 300000)).then((r) => { if (!r.ok) throw new Error('http'); return r.json(); }).then((j) => {
+fetch('publicacoes/index.json?t=' + Math.floor(Date.now() / 300000)).then((r) => { if (!r.ok) throw new Error('http'); return r.json(); }).then((j) => {
 const norm = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const arts = (Array.isArray(j) ? j : []).map((a) => Object.assign({}, a, { _n: norm([a.title, a.summary, (a.tags || []).join(' '), a.text].join(' ')) }));
 self.setState({ arts: arts });
@@ -1175,7 +1175,7 @@ q: s.artQ,
 onQ: (e) => self.setState({ artQ: (e && e.target ? e.target.value : '') }),
 tags: allTags.map((t) => ({ label: t, pressed: s.artTag === t ? 'true' : 'false', bg: s.artTag === t ? '#0E2238' : '#FFFFFF', fg: s.artTag === t ? '#F7F4EE' : '#0E2238', go: () => self.setState({ artTag: s.artTag === t ? '' : t }) })),
 status: s.arts === null ? 'Carregando publicações...' : (s.arts === 'err' ? 'As publicações não puderam ser carregadas agora. Tente de novo em instantes.' : (AR.length === 0 ? 'As primeiras publicações estão a caminho.' : (filt.length === 0 ? 'Nenhuma publicação encontrada para essa busca.' : filt.length + (filt.length === 1 ? ' publicação' : ' publicações')))),
-items: filt.map((a) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(a.date || ''); return { href: 'artigos/' + a.slug + '/', title: a.title, summary: a.summary, meta: (m ? Number(m[3]) + ' de ' + MES[Number(m[2]) - 1] + ' de ' + m[1] : '') + ((a.tags || []).length ? ' · ' + a.tags.join(' · ') : '') }; })
+items: filt.map((a) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(a.date || ''); return { href: 'publicacoes/' + a.slug + '/', title: a.title, summary: a.summary, meta: (m ? Number(m[3]) + ' de ' + MES[Number(m[2]) - 1] + ' de ' + m[1] : '') + ((a.tags || []).length ? ' · ' + a.tags.join(' · ') : '') }; })
 };
 const cards = art.items.map((c) => Object.assign({ isAd: false, notAd: true, adKey: '' }, c));
 const feedItems = [];

@@ -44,8 +44,8 @@ const esc = md.esc;
 
 function page(a, html, newer, older) {
   const arrow = (dir) => '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' + (dir === 'l' ? '<path d="M19 12H5M11 6l-6 6 6 6"/>' : '<path d="M5 12h14M13 6l6 6-6 6"/>') + '</svg>';
-  const pn = true ? '<nav class="pn" aria-label="Outras publicações">' + (newer ? '<a class="pn-l" href="/artigos/' + newer.slug + '/" rel="prev" title="' + esc(newer.title) + '" aria-label="Publicação anterior (mais recente): ' + esc(newer.title) + '">' + arrow('l') + '<span>Mais recente</span></a>' : '<a class="pn-l" href="/#publicacoes" title="Todas as publicações" aria-label="Voltar para a lista de publicações">' + arrow('l') + '<span>Todas as publicações</span></a>') + (older ? '<a class="pn-r" href="/artigos/' + older.slug + '/" rel="next" title="' + esc(older.title) + '" aria-label="Próxima publicação (publicada antes): ' + esc(older.title) + '"><span>Mais antigo</span>' + arrow('r') + '</a>' : '<span></span>') + '</nav>' : '';
-  const url = SITE + '/artigos/' + a.slug + '/';
+  const pn = true ? '<nav class="pn" aria-label="Outras publicações">' + (newer ? '<a class="pn-l" href="/publicacoes/' + newer.slug + '/" rel="prev" title="' + esc(newer.title) + '" aria-label="Publicação anterior (mais recente): ' + esc(newer.title) + '">' + arrow('l') + '<span>Mais recente</span></a>' : '<a class="pn-l" href="/#publicacoes" title="Todas as publicações" aria-label="Voltar para a lista de publicações">' + arrow('l') + '<span>Todas as publicações</span></a>') + (older ? '<a class="pn-r" href="/publicacoes/' + older.slug + '/" rel="next" title="' + esc(older.title) + '" aria-label="Próxima publicação (publicada antes): ' + esc(older.title) + '"><span>Mais antigo</span>' + arrow('r') + '</a>' : '<span></span>') + '</nav>' : '';
+  const url = SITE + '/publicacoes/' + a.slug + '/';
   const desc = esc(a.summary || a.text.slice(0, 160));
   return `<!doctype html>
 <html lang="pt-BR">
@@ -153,13 +153,18 @@ function main() {
   }
   const key = (a) => a.date + ' ' + a.time;
   arts.sort((a, b) => (key(a) < key(b) ? 1 : key(a) > key(b) ? -1 : a.title.localeCompare(b.title)));
-  fs.mkdirSync(path.join(OUT, 'artigos'), { recursive: true });
+  fs.mkdirSync(path.join(OUT, 'publicacoes'), { recursive: true });
   for (const [i, a] of arts.entries()) {
-    const d = path.join(OUT, 'artigos', a.slug);
+    const d = path.join(OUT, 'publicacoes', a.slug);
     fs.mkdirSync(d, { recursive: true });
     fs.writeFileSync(path.join(d, 'index.html'), page(a, a.html, arts[i - 1], arts[i + 1]));
+    // endereço antigo (/artigos/...) leva ao novo
+    const old = path.join(OUT, 'artigos', a.slug);
+    fs.mkdirSync(old, { recursive: true });
+    const nu = SITE + '/publicacoes/' + a.slug + '/';
+    fs.writeFileSync(path.join(old, 'index.html'), '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Redirecionando</title><meta name="robots" content="noindex"><link rel="canonical" href="' + nu + '"><meta http-equiv="refresh" content="0; url=/publicacoes/' + a.slug + '/"></head><body><p><a href="/publicacoes/' + a.slug + '/">Ir para a publicação</a></p></body></html>');
   }
-  fs.writeFileSync(path.join(OUT, 'artigos', 'index.json'), JSON.stringify(arts.map((a) => ({ slug: a.slug, title: a.title, date: a.date, summary: a.summary, tags: a.tags, min: a.min, text: a.text.slice(0, 30000) }))));
+  fs.writeFileSync(path.join(OUT, 'publicacoes', 'index.json'), JSON.stringify(arts.map((a) => ({ slug: a.slug, title: a.title, date: a.date, summary: a.summary, tags: a.tags, min: a.min, text: a.text.slice(0, 30000) }))));
   // imagens enviadas pelo painel
   const img = path.join(__dirname, 'imagens-artigos');
   if (fs.existsSync(img)) fs.cpSync(img, path.join(OUT, 'imagens-artigos'), { recursive: true });
@@ -167,7 +172,7 @@ function main() {
   const adm = path.join(__dirname, 'admin');
   if (fs.existsSync(adm)) fs.cpSync(adm, path.join(OUT, 'admin'), { recursive: true });
   // mapa do site e robots
-  const urls = [SITE + '/'].concat(arts.map((a) => SITE + '/artigos/' + a.slug + '/'));
+  const urls = [SITE + '/'].concat(arts.map((a) => SITE + '/publicacoes/' + a.slug + '/'));
   fs.writeFileSync(path.join(OUT, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map((u) => '<url><loc>' + u + '</loc></url>').join('\n') + '\n</urlset>\n');
   if (!fs.existsSync(path.join(OUT, 'robots.txt'))) fs.writeFileSync(path.join(OUT, 'robots.txt'), 'User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: ' + SITE + '/sitemap.xml\n');
   console.log(arts.length + ' artigo(s) gerado(s) em ' + OUT);
