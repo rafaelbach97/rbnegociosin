@@ -1,6 +1,7 @@
 ---
 title: "Cotas de 2027: o que muda para exportar para a Europa"
 date: "2026-12-29"
+time: "21:53"
 summary: "Volumes do Mercosul entram na União Europeia e na Noruega com tarifa zero ou reduzida a partir de 1º de janeiro de 2027. Veja os produtos, os limites por operação e os cuidados antes de pedir a licença."
 tags: ["Cotas","União Europeia","Noruega","Mercosul","Exportação","Notícias"]
 draft: false

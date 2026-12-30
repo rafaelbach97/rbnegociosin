@@ -1,6 +1,7 @@
 ---
 title: "Radar: a habilitação para importar e exportar"
 date: "2026-12-29"
+time: "21:37"
 summary: "O que é o Radar da Receita Federal, quais são as modalidades (limitada, ilimitada e expressa) e como pedir a habilitação antes da primeira operação."
 tags: ["Radar","Habilitação","Siscomex","Importação","Exportação"]
 draft: false

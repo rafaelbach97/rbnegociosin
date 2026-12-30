@@ -126,6 +126,7 @@ function main() {
         slug: slug,
         title: String(data.title || slug),
         date: String(data.date || '').slice(0, 10),
+        time: /^\d{2}:\d{2}$/.test(String(data.time || '')) ? String(data.time) : '00:00',
         summary: String(data.summary || ''),
         tags: (Array.isArray(data.tags) ? data.tags : String(data.tags || '').split(',')).map((t) => String(t).trim()).filter(Boolean),
         text: text,
@@ -134,7 +135,8 @@ function main() {
       });
     }
   }
-  arts.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.title.localeCompare(b.title)));
+  const key = (a) => a.date + ' ' + a.time;
+  arts.sort((a, b) => (key(a) < key(b) ? 1 : key(a) > key(b) ? -1 : a.title.localeCompare(b.title)));
   fs.mkdirSync(path.join(OUT, 'artigos'), { recursive: true });
   for (const a of arts) {
     const d = path.join(OUT, 'artigos', a.slug);

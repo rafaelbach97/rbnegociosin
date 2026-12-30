@@ -1,6 +1,7 @@
 ---
 title: "China ajusta tarifas de importação a partir de 2027"
 date: "2026-12-29"
+time: "18:00"
 summary: "A partir de 1º de janeiro de 2027, a China muda alíquotas e linhas tarifárias de importação de certos produtos. Veja o que muda, em linguagem direta."
 tags: ["China","Tarifas","Importação","Notícias"]
 draft: false
