@@ -27,7 +27,7 @@ A cota da **cera AKD** (dímero de alquilceteno, em grânulos, NCM 3404.90.19) f
 
 ## E como pedir a cota?
 
-A distribuição das cotas entre as empresas depende de regras da Secex (Secretaria de Comércio Exterior). A Secex publicou a **Portaria nº 562** sobre as cotas de importação de 2027, com publicação registrada em 29/12/2026. Antes de importar, leia a portaria no Diário Oficial da União e confira com seu despachante aduaneiro como pedir a licença e quais são os prazos.
+A distribuição das cotas entre as empresas depende de uma norma complementar da Secex (Secretaria de Comércio Exterior), com os critérios de alocação. Segundo a fonte consultada, essa norma **ainda não tinha sido publicada**. Acompanhe o Diário Oficial da União e o Portal Único Siscomex e, antes de importar, confirme com seu despachante aduaneiro como pedir a licença e quais são os prazos.
 
 ## O que a notícia não informa
 
@@ -35,6 +35,6 @@ As fontes consultadas não dizem qual é a alíquota para o que for importado **
 
 ## Fontes
 
-Resolução Gecex nº 1.013/2026 (DOU de 24/12/2026), segundo o [Atlas Público](https://atlaspublico.com.br/noticias/gecex-fixa-tarifa-zero-dentro-de-quotas-para-formulas-114954); Portaria Secex nº 562/2026.
+Resolução Gecex nº 1.013/2026 (DOU de 24/12/2026), segundo o [Atlas Público](https://atlaspublico.com.br/noticias/gecex-fixa-tarifa-zero-dentro-de-quotas-para-formulas-114954).
 
 > Conteúdo educativo. Confira sempre as regras vigentes nas fontes oficiais antes de importar.
