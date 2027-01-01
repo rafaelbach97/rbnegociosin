@@ -80,7 +80,7 @@ header{border-bottom:1px solid #DDD5C4}
 .bar nav a[aria-current]{background:#0E2238;color:#F7F4EE}
 .bar .brand{display:flex;align-items:center;gap:14px;max-width:100%}
 .bar .brand img{display:block;width:auto;height:44px}
-.bar .brand span{font-weight:500;color:#46586B;letter-spacing:.02em}
+.bar .brand canvas{display:block;width:46px;height:46px;flex:none}
 main{max-width:760px;margin:0 auto;padding:48px 24px 72px;position:relative}
 .pn{display:flex;justify-content:space-between;gap:12px;margin:-16px 0 24px}
 .pn a{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:2px solid #0E2238;color:#0E2238;font-size:15px;font-weight:600;text-decoration:none;background:#fff}
@@ -109,7 +109,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 24px;margin-bottom:16px}footer na
 </head>
 <body>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
-<header><div class="bar"><a class="brand" href="/" aria-label="RB Negócios Internacionais, ir para o início"><img src="/logo.png" alt="" height="44"><span>Negócios Internacionais</span></a><nav aria-label="Principal"><a href="/">Início</a><div class="dd"><a href="/comex" aria-haspopup="true">Comex <span aria-hidden="true" class="chev">▾</span></a><div class="dd-menu"><a href="/ncm">NCM</a><a href="/cambio">Câmbio</a><a href="/containers">Tipos de containers</a></div></div><a href="/publicacoes" aria-current="page">Publicações</a><a href="/incoterms">Incoterms</a><a href="/horarios">Horários</a><a href="/sobre">Sobre e contato</a></nav><button type="button" id="rb-lang" translate="no" lang="en" class="langbtn">English</button></div></header>
+<header><div class="bar"><a class="brand" href="/" aria-label="RB Negócios Internacionais, ir para o início"><img src="/logo.png" alt="" height="44"><canvas class="rb-mini-globe" aria-hidden="true"></canvas></a><nav aria-label="Principal"><a href="/">Início</a><div class="dd"><a href="/comex" aria-haspopup="true">Comex <span aria-hidden="true" class="chev">▾</span></a><div class="dd-menu"><a href="/ncm">NCM</a><a href="/cambio">Câmbio</a><a href="/containers">Tipos de containers</a></div></div><a href="/publicacoes" aria-current="page">Publicações</a><a href="/incoterms">Incoterms</a><a href="/horarios">Horários</a><a href="/sobre">Sobre e contato</a></nav><button type="button" id="rb-lang" translate="no" lang="en" class="langbtn">English</button></div></header>
 <main id="conteudo">
 ${pn}
 <p class="meta">${esc(fmtDate(a.date))}${a.tags.length ? ' · ' + esc(a.tags.join(' · ')) : ''} · ${a.min} min de leitura</p>
@@ -121,6 +121,7 @@ ${html}
 <div class="ad-bot" data-keep="1" aria-label="Publicidade"></div>
 <div class="ad-rail ad-l" data-keep="1" aria-label="Publicidade"></div><div class="ad-rail ad-r" data-keep="1" aria-label="Publicidade"></div>
 <footer><div class="f1"><span class="fn">© 2026 RB Negócios Internacionais</span><span>Conteúdo educativo. Não substitui consultoria profissional.</span></div><nav aria-label="Informações legais"><a href="/privacidade.html">Política de privacidade</a><a href="/termos">Termos de uso</a><a href="#" id="rb-cookies">Preferências de cookies</a></nav><p class="f3">Incoterms® é marca registrada da Câmara de Comércio Internacional (ICC). Este site é independente e não tem vínculo com a ICC nem com os órgãos citados. As cotações e as regras vêm de fontes oficiais, indicadas em cada página.</p></footer>
+<script src="/globo-mini.js" defer></script>
 <script src="/traduzir.js"></script>
 <script src="/anuncios.js"></script>
 </body>
