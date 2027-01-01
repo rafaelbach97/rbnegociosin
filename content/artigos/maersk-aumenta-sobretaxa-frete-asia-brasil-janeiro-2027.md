@@ -8,6 +8,8 @@ draft: false
 ---
 Quem importa da Ásia deve revisar os custos de frete. A Maersk anunciou, em 24 de dezembro de 2026, um aumento na **sobretaxa de alta temporada** para cargas do Extremo Oriente com destino ao Brasil, à Argentina, ao Paraguai e ao Uruguai.
 
+![Ilustração de um navio carregado de contêineres, com uma seta para cima que indica aumento](/imagens-artigos/navio-conteineres-ilustracao.svg)
+
 ## O que é a PSS
 
 PSS é a sigla de Peak Season Surcharge, ou sobretaxa de alta temporada. É um valor cobrado além do frete básico em períodos de maior demanda por transporte.
