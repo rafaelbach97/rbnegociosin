@@ -8,7 +8,7 @@ draft: false
 ---
 O Brasil foi o **maior destino mundial** dos elétricos e híbridos plug-in exportados pela China: **471.474 veículos** de janeiro a novembro de 2026, segundo a CPCA, a associação chinesa do setor. O caminho até esse número, porém, foi irregular.
 
-![Ilustração: navio com 14 carros representa 92 mil veículos embarcados em abril; barco com um carro representa 6,7 mil em julho](/imagens-artigos/eletricos-navios-ilustracao.svg)
+![Ilustração: navio com 14 carros representa 92 mil veículos embarcados em abril; barco com um carro representa 6,7 mil em julho](/imagens-artigos/eletricos-navios-ilustracao.svg?v=2)
 
 Em abril, a China embarcou cerca de **92 mil** desses veículos para o Brasil. Em julho, foram **6,7 mil**. Foi nesse mês que o imposto de importação chegou a 35% para veículos prontos e semidesmontados.
 
@@ -43,7 +43,7 @@ As duas medidas não são iguais: entre uma e outra há, por exemplo, o tempo de
 
 A tarifa depende de como o veículo chega ao país.
 
-![Infográfico: CBU chega montado e pronto para a venda; SKD chega com a carroceria inteira e a montagem final é feita no Brasil; CKD chega em partes e é montado no Brasil](/imagens-artigos/cbu-skd-ckd-infografico.svg)
+![Infográfico: CBU chega montado e pronto para a venda; SKD chega com a carroceria inteira e a montagem final é feita no Brasil; CKD chega em partes e é montado no Brasil](/imagens-artigos/cbu-skd-ckd-infografico.svg?v=2)
 
 ## Quanto paga cada tipo
 
@@ -59,7 +59,7 @@ A novidade de janeiro é o **CKD**, que passou de 14% para 35%. Esse aumento est
 
 Até 31 de dezembro de 2026, kits CKD e SKD podiam entrar **sem imposto de importação** dentro de uma cota de **US$ 463 milhões**. Foram dois períodos, com o mesmo valor em cada um.
 
-![Linha do tempo: em julho de 2025 o governo antecipa os 35% do CKD; de agosto de 2025 a janeiro de 2026 vale a primeira cota; em julho de 2026 prontos e SKD passam a 35% e começa a nova cota; em 31 de dezembro de 2026 a cota termina; em 1º de janeiro de 2027 o CKD sobe para 35%](/imagens-artigos/tarifa-eletricos-linha-do-tempo.svg)
+![Linha do tempo: em julho de 2025 o governo antecipa os 35% do CKD; de agosto de 2025 a janeiro de 2026 vale a primeira cota; em julho de 2026 prontos e SKD passam a 35% e começa a nova cota; em 31 de dezembro de 2026 a cota termina; em 1º de janeiro de 2027 o CKD sobe para 35%](/imagens-artigos/tarifa-eletricos-linha-do-tempo.svg?v=2)
 
 Até a data desta publicação, não encontramos anúncio de renovação para 2027. O governo já recriou a cota uma vez, em junho de 2026, por isso vale acompanhar.
 
