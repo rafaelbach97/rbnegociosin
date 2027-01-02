@@ -92,8 +92,6 @@ header{border-bottom:1px solid #DDD5C4;position:sticky;top:0;z-index:50;backgrou
 .bar nav a:hover{background:#EDE7DA;color:#0E2238}
 .bar .dd{position:relative}.bar .dd-menu{display:none;position:absolute;top:100%;left:0;z-index:30;min-width:210px;padding:8px;background:#fff;border:1px solid #D9D1C0;border-radius:14px;box-shadow:0 12px 32px rgba(14,34,56,.16);flex-direction:column;gap:2px}.bar .dd:hover .dd-menu,.bar .dd:focus-within .dd-menu{display:flex}.bar .dd-menu a{border-radius:9px;padding:11px 14px}.ad-rail{display:none;position:fixed;top:110px;width:160px}.ad-l{left:calc(50% - 652px)}.ad-r{left:calc(50% + 492px)}.ad-bot{max-width:760px;margin:0 auto;padding:0 24px}.ad-bot ins{margin:0 0 32px}
 @media(min-width:1320px){.ad-rail{display:block}.ad-bot{display:none!important}}
-.langbtn{font:inherit;font-size:14px;font-weight:600;padding:8px 16px;border-radius:999px;border:2px solid #0E2238;background:transparent;color:#0E2238;cursor:pointer}.langbtn:hover{background:#0E2238;color:#F7F4EE}
-.skiptranslate iframe,.goog-te-banner-frame{display:none!important}body{top:0!important;position:static!important}#goog-gt-tt,.goog-tooltip{display:none!important}font{background:none!important}
 .bar .chev{font-size:11px;margin-left:4px}
 .bar nav a[aria-current]{background:#0E2238;color:#F7F4EE}
 .bar .brand{display:flex;align-items:center;gap:14px;max-width:100%}
@@ -127,7 +125,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 24px;margin-bottom:16px}footer na
 </head>
 <body>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
-<header><div class="bar"><a class="brand" href="/" aria-label="RB Negócios Internacionais, ir para o início"><img src="/logo.png" alt="" height="44"><canvas class="rb-mini-globe" aria-hidden="true"></canvas></a><nav aria-label="Principal"><a href="/">Início</a><div class="dd"><a href="/comex" aria-haspopup="true">Comex <span aria-hidden="true" class="chev">▾</span></a><div class="dd-menu"><a href="/ncm">NCM</a><a href="/cambio">Câmbio</a><a href="/containers">Tipos de containers</a><a href="/incoterms">Incoterms</a></div></div><a href="/publicacoes" aria-current="page">Publicações</a><a href="/horarios">Horários</a><a href="/sobre">Sobre e contato</a></nav><button type="button" id="rb-lang" translate="no" lang="en" class="langbtn">English</button></div></header>
+<header><div class="bar"><a class="brand" href="/" aria-label="RB Negócios Internacionais, ir para o início"><img src="/logo.png" alt="" height="44"><canvas class="rb-mini-globe" aria-hidden="true"></canvas></a><nav aria-label="Principal"><a href="/">Início</a><div class="dd"><a href="/comex" aria-haspopup="true">Comex <span aria-hidden="true" class="chev">▾</span></a><div class="dd-menu"><a href="/ncm">NCM</a><a href="/cambio">Câmbio</a><a href="/containers">Tipos de containers</a><a href="/incoterms">Incoterms</a></div></div><a href="/publicacoes" aria-current="page">Publicações</a><a href="/horarios">Horários</a><a href="/sobre">Sobre e contato</a></nav></div></header>
 <main id="conteudo">
 ${pn}
 <p class="meta">${esc(fmtDate(a.date))}${a.tags.length ? ' · ' + esc(a.tags.join(' · ')) : ''} · ${a.min} min de leitura</p>
@@ -140,7 +138,6 @@ ${html}
 <div class="ad-rail ad-l" data-keep="1" role="region" aria-label="Publicidade"></div><div class="ad-rail ad-r" data-keep="1" role="region" aria-label="Publicidade"></div>
 <footer><div class="f1"><span class="fn">© 2026 RB Negócios Internacionais</span><span>Conteúdo educativo. Não substitui consultoria profissional.</span></div><nav aria-label="Informações legais"><a href="/privacidade.html">Política de privacidade</a><a href="/termos">Termos de uso</a><a href="#" id="rb-cookies">Preferências de cookies</a></nav><p class="f3">Incoterms® é marca registrada da Câmara de Comércio Internacional (ICC). Este site é independente e não tem vínculo com a ICC nem com os órgãos citados. As cotações e as regras vêm de fontes oficiais, indicadas em cada página.</p></footer>
 <script src="/globo-mini.js" defer></script>
-<script src="/traduzir.js"></script>
 <script src="/anuncios.js"></script>
 </body>
 </html>
