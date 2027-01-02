@@ -134,8 +134,8 @@ ${a.summary ? '<p class="lead">' + esc(a.summary) + '</p>' : ''}
 ${html}
 <p class="aviso">Conteúdo educativo. Não substitui consultoria profissional. Confira sempre as regras vigentes nas fontes oficiais.</p>
 </main>
-<div class="ad-bot" data-keep="1" aria-label="Publicidade"></div>
-<div class="ad-rail ad-l" data-keep="1" aria-label="Publicidade"></div><div class="ad-rail ad-r" data-keep="1" aria-label="Publicidade"></div>
+<div class="ad-bot" data-keep="1" role="region" aria-label="Publicidade"></div>
+<div class="ad-rail ad-l" data-keep="1" role="region" aria-label="Publicidade"></div><div class="ad-rail ad-r" data-keep="1" role="region" aria-label="Publicidade"></div>
 <footer><div class="f1"><span class="fn">© 2026 RB Negócios Internacionais</span><span>Conteúdo educativo. Não substitui consultoria profissional.</span></div><nav aria-label="Informações legais"><a href="/privacidade.html">Política de privacidade</a><a href="/termos">Termos de uso</a><a href="#" id="rb-cookies">Preferências de cookies</a></nav><p class="f3">Incoterms® é marca registrada da Câmara de Comércio Internacional (ICC). Este site é independente e não tem vínculo com a ICC nem com os órgãos citados. As cotações e as regras vêm de fontes oficiais, indicadas em cada página.</p></footer>
 <script src="/globo-mini.js" defer></script>
 <script src="/traduzir.js"></script>
