@@ -76,10 +76,12 @@ function page(a, html, newer, older) {
 <meta name="twitter:image" content="${ogImg}">
 <script type="application/ld+json">${ld}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=optional" rel="stylesheet">
 <style>
+@font-face{font-family:'Inter Fallback';src:local('Arial'),local('Helvetica Neue'),local('Liberation Sans');size-adjust:107.4%;ascent-override:90.2%;descent-override:22.5%;line-gap-override:0%}
 *{box-sizing:border-box}
-body{margin:0;background:#F7F4EE;color:#0E2238;font-family:'Inter',system-ui,sans-serif;font-size:18px;line-height:1.7}
+body{margin:0;background:#F7F4EE;color:#0E2238;font-family:'Inter','Inter Fallback',system-ui,sans-serif;font-size:18px;line-height:1.7}
 a{color:#9E3720}a:hover{color:#0E2238}
 .skip{position:absolute;left:-999px}.skip:focus{left:16px;top:16px;background:#fff;padding:8px 12px;z-index:9}
 header{border-bottom:1px solid #DDD5C4;position:sticky;top:0;z-index:50;background:#F7F4EE}
