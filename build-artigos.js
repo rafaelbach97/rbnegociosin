@@ -47,6 +47,10 @@ function page(a, html, newer, older) {
   const pn = true ? '<nav class="pn" aria-label="Outras publicações">' + (newer ? '<a class="pn-l" href="/publicacoes/' + newer.slug + '/" rel="prev" title="' + esc(newer.title) + '" aria-label="Publicação anterior (mais recente): ' + esc(newer.title) + '">' + arrow('l') + '<span>Mais recente</span></a>' : '<a class="pn-l" href="/publicacoes" title="Todas as publicações" aria-label="Voltar para a lista de publicações">' + arrow('l') + '<span>Todas as publicações</span></a>') + (older ? '<a class="pn-r" href="/publicacoes/' + older.slug + '/" rel="next" title="' + esc(older.title) + '" aria-label="Próxima publicação (publicada antes): ' + esc(older.title) + '"><span>Mais antigo</span>' + arrow('r') + '</a>' : '<span></span>') + '</nav>' : '';
   const url = SITE + '/publicacoes/' + a.slug + '/';
   const desc = esc(a.summary || a.text.slice(0, 160));
+  const im = /<img[^>]+src="([^"]+)"/.exec(html || '');
+  const ogImg = im ? (/^https?:/.test(im[1]) ? im[1] : SITE + im[1]) : SITE + '/logo.png';
+  const iso = (a.date || '') + 'T' + (a.time || '12:00') + ':00-03:00';
+  const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Article', headline: a.title, description: a.summary || a.text.slice(0, 160), datePublished: iso, dateModified: iso, inLanguage: 'pt-BR', image: [ogImg], mainEntityOfPage: url, author: { '@type': 'Organization', name: 'RB Negócios Internacionais', url: SITE + '/' }, publisher: { '@type': 'Organization', name: 'RB Negócios Internacionais', url: SITE + '/', logo: { '@type': 'ImageObject', url: SITE + '/logo.png' } } }).replace(/</g, '\\u003c');
   return `<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -59,6 +63,15 @@ function page(a, html, newer, older) {
 <meta property="og:title" content="${esc(a.title)}">
 <meta property="og:description" content="${desc}">
 <meta property="og:url" content="${url}">
+<meta property="og:site_name" content="RB Negócios Internacionais">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:image" content="${ogImg}">
+<meta property="article:published_time" content="${iso}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(a.title)}">
+<meta name="twitter:description" content="${desc}">
+<meta name="twitter:image" content="${ogImg}">
+<script type="application/ld+json">${ld}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
 <style>
@@ -177,8 +190,39 @@ function main() {
   const spa = ['exportar', 'ncm', 'comex', 'cambio', 'containers', 'incoterms', 'horarios', 'publicacoes', 'sobre', 'termos', 'privacidade'];
   const home = path.join(OUT, 'index.html');
   for (let n = 2; n <= Math.ceil(arts.length / 10); n++) spa.push('publicacoes/pagina/' + n);
-  if (fs.existsSync(home)) spa.forEach((d) => { fs.mkdirSync(path.join(OUT, d), { recursive: true }); fs.copyFileSync(home, path.join(OUT, d, 'index.html')); });
-  const urls = [SITE + '/'].concat(spa.filter((d) => d !== 'privacidade' && d.indexOf('pagina/') < 0).map((d) => SITE + '/' + d)).concat(arts.map((a) => SITE + '/publicacoes/' + a.slug + '/'));
+  const META = {
+    '': ['RB Negócios Internacionais | Comércio exterior sem complicação', 'Conteúdo educativo sobre negócios internacionais: NCM, câmbio, Incoterms, tipos de containers e horários pelo mundo, com ferramentas interativas e dados oficiais.'],
+    exportar: ['Exportar pela primeira vez: por onde começar | RB Negócios Internacionais', 'Passo a passo para exportar pela primeira vez: classificação NCM, mercado-alvo, requisitos, preço, pagamento, financiamento e operação, com dados oficiais do MDIC.'],
+    ncm: ['NCM: entenda a Nomenclatura Comum do Mercosul | RB Negócios Internacionais', 'Entenda como funciona a NCM, o código de 8 dígitos que classifica mercadorias no comércio exterior, e como consultar alíquotas na fonte oficial.'],
+    comex: ['Comex: ferramentas de comércio exterior | RB Negócios Internacionais', 'Ferramentas de comércio exterior: NCM, câmbio com cotações oficiais, tipos de containers e Incoterms.'],
+    cambio: ['Câmbio: dólar, euro e peso com cotações oficiais | RB Negócios Internacionais', 'Cotações de dólar, euro e peso argentino com a PTAX do Banco Central, para quem exporta e importa.'],
+    containers: ['Tipos de containers: medidas, volumes e cargas | RB Negócios Internacionais', 'Conheça os tipos de container marítimo, como 20 e 40 pés, dry, high cube e reefer, com medidas, volumes e cargas máximas.'],
+    incoterms: ['Incoterms 2020: quem paga o quê e quem assume o risco | RB Negócios Internacionais', 'Os 11 Incoterms 2020 explicados de forma visual: como cada um divide custos, riscos e responsabilidades entre comprador e vendedor.'],
+    horarios: ['Horários pelo mundo: globo de fusos | RB Negócios Internacionais', 'Globo interativo com a hora em cada parte do mundo, útil para combinar reuniões e prazos com parceiros internacionais.'],
+    publicacoes: ['Publicações sobre comércio exterior | RB Negócios Internacionais', 'Notícias e análises de comércio exterior com fontes oficiais: exportação, importação, tarifas, cotas, frete e câmbio.'],
+    sobre: ['Sobre e contato | RB Negócios Internacionais', 'Conheça o projeto RB Negócios Internacionais e fale com a gente pelo e-mail, Instagram ou LinkedIn.'],
+    termos: ['Termos de uso | RB Negócios Internacionais', 'Termos de uso do site RB Negócios Internacionais.'],
+    privacidade: ['Política de privacidade | RB Negócios Internacionais', 'Política de privacidade e cookies do site RB Negócios Internacionais, conforme a LGPD.']
+  };
+  const attr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  const orgLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': [{ '@type': 'Organization', name: 'RB Negócios Internacionais', url: SITE + '/', logo: SITE + '/logo.png', sameAs: ['https://www.linkedin.com/company/rbnegociosin', 'https://www.instagram.com/rb_negociosin'] }, { '@type': 'WebSite', name: 'RB Negócios Internacionais', url: SITE + '/', inLanguage: 'pt-BR' }] });
+  const seo = (html, d) => {
+    let key = d, m = META[d];
+    if (!m && d.indexOf('publicacoes/pagina/') === 0) { const n = d.split('/').pop(); m = ['Publicações sobre comércio exterior, página ' + n + ' | RB Negócios Internacionais', META.publicacoes[1]]; }
+    if (!m) return html;
+    const url = SITE + '/' + (d ? d + '/' : '');
+    let tags = '<link rel="canonical" href="' + url + '">\n<meta property="og:type" content="website">\n<meta property="og:site_name" content="RB Negócios Internacionais">\n<meta property="og:locale" content="pt_BR">\n<meta property="og:title" content="' + attr(m[0]) + '">\n<meta property="og:description" content="' + attr(m[1]) + '">\n<meta property="og:url" content="' + url + '">\n<meta property="og:image" content="' + SITE + '/logo.png">\n<meta name="twitter:card" content="summary">\n<meta name="twitter:title" content="' + attr(m[0]) + '">\n<meta name="twitter:description" content="' + attr(m[1]) + '">\n';
+    if (d === '') tags += '<script type="application/ld+json">' + orgLd + '</script>\n';
+    html = html.replace(/<title>[^<]*<\/title>/, '<title>' + attr(m[0]) + '</title>');
+    html = html.replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="' + attr(m[1]) + '">');
+    return html.replace('</title>', '</title>\n' + tags);
+  };
+  if (fs.existsSync(home)) {
+    const raw = fs.readFileSync(home, 'utf8');
+    spa.forEach((d) => { fs.mkdirSync(path.join(OUT, d), { recursive: true }); fs.writeFileSync(path.join(OUT, d, 'index.html'), seo(raw, d)); });
+    fs.writeFileSync(home, seo(raw, ''));
+  }
+  const urls = [SITE + '/'].concat(spa.filter((d) => d !== 'privacidade' && d.indexOf('pagina/') < 0).map((d) => SITE + '/' + d + '/')).concat(arts.map((a) => SITE + '/publicacoes/' + a.slug + '/'));
   fs.writeFileSync(path.join(OUT, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map((u) => '<url><loc>' + u + '</loc></url>').join('\n') + '\n</urlset>\n');
   if (!fs.existsSync(path.join(OUT, 'robots.txt'))) fs.writeFileSync(path.join(OUT, 'robots.txt'), 'User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: ' + SITE + '/sitemap.xml\n');
   console.log(arts.length + ' artigo(s) gerado(s) em ' + OUT);
