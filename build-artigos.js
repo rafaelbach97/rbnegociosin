@@ -66,7 +66,7 @@ function page(a, html, newer, older) {
 body{margin:0;background:#F7F4EE;color:#0E2238;font-family:'Inter',system-ui,sans-serif;font-size:18px;line-height:1.7}
 a{color:#9E3720}a:hover{color:#0E2238}
 .skip{position:absolute;left:-999px}.skip:focus{left:16px;top:16px;background:#fff;padding:8px 12px;z-index:9}
-header{border-bottom:1px solid #DDD5C4}
+header{border-bottom:1px solid #DDD5C4;position:sticky;top:0;z-index:50;background:#F7F4EE}
 .bar{max-width:1200px;margin:0 auto;padding:16px 24px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
 .bar a{font-weight:600;font-size:15px;text-decoration:none;color:#0E2238}
 .bar nav{display:flex;flex-wrap:wrap;gap:4px}
